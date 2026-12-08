@@ -1,11 +1,11 @@
 import { useData } from '../../context/DataContext'
 import { useEffect, useRef, useState } from 'react'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { attendanceWarning, canChangeAttendance } from './attendancePolicy'
 import { expiredAttendanceMessage, loadAttendance } from './attendanceRepository'
 
 export default function AttendanceDialog({ members, initialDate, onClose, onSaved }) {
-  const [date, setDate] = useState(() => initialDate ?? format(new Date(), 'yyyy-MM-dd'))
+  const [date] = useState(() => initialDate ?? format(new Date(), 'yyyy-MM-dd'))
   const [saving, setSaving] = useState(false)
   const dialog = useRef(null)
 
@@ -26,10 +26,9 @@ export default function AttendanceDialog({ members, initialDate, onClose, onSave
       }}
     >
       <h3 id="attendance-title" className="mb-4 font-display text-lg font-bold">정모 시간!</h3>
-      <label className="block space-y-1 text-sm font-medium">
-        <span>날짜</span>
-        <input type="date" required className="input" value={date} readOnly={Boolean(initialDate)} disabled={saving} onChange={(event) => setDate(event.target.value)} />
-      </label>
+      <time dateTime={date} className="text-sm font-medium">
+        {format(parseISO(date), "yyyy'년' M'월' d'일'")}
+      </time>
       <AttendanceForm key={date} date={date} members={members} editing={Boolean(initialDate)} saving={saving} setSaving={setSaving} onClose={onClose} onSaved={onSaved} />
     </dialog>
   )
@@ -55,7 +54,6 @@ function AttendanceForm({ date, members, editing, saving, setSaving, onClose, on
   const pending = useRef(false)
 
   useEffect(() => {
-    if (!date) return
     let cancelled = false
     loadAttendance(date).then((entry) => {
       if (cancelled) return
@@ -73,7 +71,12 @@ function AttendanceForm({ date, members, editing, saving, setSaving, onClose, on
 
   async function save(event) {
     event.preventDefault()
-    if (!date || !records || !rows.length || expired || pending.current) return
+    if (!records || !rows.length || expired || pending.current) return
+    if (!editing && date !== format(new Date(), 'yyyy-MM-dd')) {
+      setConfirming(false)
+      setError('날짜가 바뀌었습니다. 창을 닫고 다시 열어 주세요.')
+      return
+    }
     if (!confirming) {
       setConfirming(true)
       return
@@ -100,8 +103,7 @@ function AttendanceForm({ date, members, editing, saving, setSaving, onClose, on
 
   return (
     <form className="mt-4 space-y-4" onSubmit={save}>
-      {date && !records && !error && <p role="status" className="text-sm text-ink-400">출석 기록을 불러오는 중…</p>}
-      {!date && <p className="text-sm text-ink-400">출석 날짜를 선택해 주세요.</p>}
+      {!records && !error && <p role="status" className="text-sm text-ink-400">출석 기록을 불러오는 중…</p>}
       {records && rows.length === 0 && <p className="text-sm text-ink-400">활동 중인 멤버가 없습니다.</p>}
       {records && rows.map((member) => {
         const record = records[member.id] ?? present
@@ -138,7 +140,7 @@ function AttendanceForm({ date, members, editing, saving, setSaving, onClose, on
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-secondary min-w-24 px-4" onClick={confirming ? () => setConfirming(false) : onClose} disabled={saving}>취소</button>
-        <button className="btn-primary min-w-24 px-4" disabled={saving || expired || !date || !records || !rows.length}>{saving ? '저장 중…' : confirming ? '저장 확인' : '저장'}</button>
+        <button className="btn-primary min-w-24 px-4" disabled={saving || expired || !records || !rows.length}>{saving ? '저장 중…' : confirming ? '저장 확인' : '저장'}</button>
       </div>
     </form>
   )

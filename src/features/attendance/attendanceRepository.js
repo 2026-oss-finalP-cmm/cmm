@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import { getDB, STORES } from '../../db/db'
 import { fineSettingsKey } from '../fines/fineSettings'
 import { attendancePublishedAt, canChangeAttendance } from './attendancePolicy'
@@ -15,6 +16,7 @@ export async function saveAttendance(date, members, existing) {
   const attendance = tx.objectStore(STORES.attendance)
   const previous = await attendance.get(date)
   const now = Date.now()
+  if (!previous && date !== format(now, 'yyyy-MM-dd')) throw new Error('새 출석 기록은 오늘 날짜로만 저장할 수 있습니다.')
   if (previous && !canChangeAttendance(previous, now)) throw new Error(expiredAttendanceMessage)
   if (Boolean(previous) !== existing) throw new Error('출석 기록이 변경되었습니다. 창을 닫고 다시 열어 주세요.')
 
