@@ -73,7 +73,7 @@ export default function Reports() {
   function exportCSV() {
     const stamp = monthId
     if (type === 'Member Report') {
-      return download('members.csv', toCSV(members, [['name', 'Name'], ['defaultFee', 'Monthly Fee', formatCurrency], ['status', 'Status'], ['joiningDate', 'Joined', formatDate], ['phone', 'Phone']]), 'text/csv')
+      return download('members.csv', toCSV(members, [['name', 'Name'], ['status', 'Status'], ['joiningDate', 'Joined', formatDate], ['phone', 'Phone']]), 'text/csv')
     }
     if (type === 'Fine Report') {
       return download('fines.csv', toCSV(fineReportRows, [['name', 'Member'], ['reason', 'Reason'], ['amount', 'Amount', formatCurrency], ['status', 'Status'], ['remaining', 'Remaining', formatCurrency], ['date', 'Date Issued', formatDate], ['datePaid', 'Date Paid', formatDate], ['notes', 'Notes']]), 'text/csv')
@@ -89,7 +89,7 @@ export default function Reports() {
     parts.push(`Monthly Report — ${monthLabel(monthId)}`)
     parts.push('')
     parts.push('MEMBER PAYMENTS')
-    parts.push(toCSV(summary.payments, [['memberName', 'Member'], ['expectedFee', 'Expected Monthly Fee', formatCurrency], ['amountPaid', 'Paid', formatCurrency], ['remaining', 'Remaining', formatCurrency], ['status', 'Status'], ['pendingFromLastMonth', 'Last Month Pending', formatCurrency], ['fineStatus', 'Fine Status'], ['fineAmount', 'Fine Amount', formatCurrency], ['fineReason', 'Fine Reason']]))
+    parts.push(toCSV(summary.payments, [['memberName', 'Member'], ['expectedFee', '기존 회비', formatCurrency], ['amountPaid', 'Paid', formatCurrency], ['remaining', 'Remaining', formatCurrency], ['status', 'Status'], ['pendingFromLastMonth', 'Last Month Pending', formatCurrency], ['fineStatus', 'Fine Status'], ['fineAmount', 'Fine Amount', formatCurrency], ['fineReason', 'Fine Reason']]))
     parts.push('')
     parts.push('FINES')
     parts.push(toCSV(summary.fines, [['memberName', 'Member'], ['reason', 'Reason'], ['amount', 'Amount', formatCurrency], ['status', 'Status'], ['remaining', 'Remaining', formatCurrency], ['date', 'Date Issued', formatDate], ['datePaid', 'Date Paid', formatDate], ['notes', 'Notes']]))
@@ -111,7 +111,7 @@ export default function Reports() {
 
       {searchResults ? (
         <div className="space-y-4 print:hidden">
-          <ResultGroup title="Members" items={searchResults.memberHits.map((m) => `${m.name} · ${formatCurrency(m.defaultFee)}/mo`)} />
+          <ResultGroup title="Members" items={searchResults.memberHits.map((m) => m.name)} />
           <ResultGroup title="Months" items={searchResults.monthHits.map((m) => monthLabel(m.id))} />
           <ResultGroup title="Fines" items={searchResults.fineHits.map((f) => `${f.reason} · ${formatCurrency(f.amount)}`)} />
           <ResultGroup title="Expenses" items={searchResults.expenseHits.map((e) => `${e.title} · ${formatCurrency(e.amount)}`)} />
@@ -156,7 +156,7 @@ export default function Reports() {
               <h3 className="font-display font-bold text-ink-900 dark:text-white mb-3">Member Report</h3>
               <Table
                 rows={members}
-                cols={[['name', 'Name'], ['defaultFee', 'Monthly Fee', formatCurrency], ['status', 'Status'], ['joiningDate', 'Joined', formatDate], ['phone', 'Phone']]}
+                cols={[['name', 'Name'], ['status', 'Status'], ['joiningDate', 'Joined', formatDate], ['phone', 'Phone']]}
               />
             </div>
           )}
@@ -203,7 +203,7 @@ function MonthlyReport({ summary, monthId }) {
             rows={summary.payments}
             cols={[
               ['memberName', 'Member'],
-              ['expectedFee', 'Expected Monthly Fee', formatCurrency],
+              ['expectedFee', '기존 회비', formatCurrency],
               ['amountPaid', 'Paid', formatCurrency],
               ['remaining', 'Remaining', formatCurrency],
               ['status', 'Status', (v) => <StatusPill status={v} />],

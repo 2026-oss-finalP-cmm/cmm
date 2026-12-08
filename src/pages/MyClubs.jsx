@@ -75,8 +75,8 @@ export default function MyClubs() {
                     <td className="px-4 py-3"><RecruitBadge club={club} /></td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       <Link to={`/clubs/${club.id}`} className="text-hgu-blue underline">동아리 페이지</Link>
-                      {/* 회장 계정에만 기존 회비 관리(/admin, B 담당 화면)로 가는 링크 */}
-                      {user.role === 'admin' && <Link to="/admin" className="ml-3 text-hgu-blue underline">회비 관리</Link>}
+                      {/* 관리 창(/admin, B 담당 화면)은 회장·부원 모두 들어갈 수 있다 */}
+                      <Link to="/admin" className="ml-3 text-hgu-blue underline">관리 창</Link>
                     </td>
                   </tr>
                 ))}

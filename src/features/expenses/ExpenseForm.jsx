@@ -30,7 +30,7 @@ export default function ExpenseForm({ expense, onDone }) {
           </button>
         ))}
       </div>
-      <Field label="Amount (Rs)" error={errors.amount} required>
+      <Field label="Amount" error={errors.amount} required>
         <input type="number" inputMode="numeric" {...register('amount', { required: true, min: 1 })} className="input" />
       </Field>
       <Field label="Date">

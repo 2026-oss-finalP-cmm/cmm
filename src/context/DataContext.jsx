@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { getAll, put, remove, getByIndex, exportAllData, importAllData, STORES } from '../db/db'
-import { buildSeedMembers, buildSeedMonthAndPayments } from '../db/seed'
+import { createMember, saveMemberChanges, saveSemesterDues } from '../db/memberRepository'
+import { buildSeedMembers } from '../db/seed'
 import { uid } from '../utils/format'
 import { currentMonthId } from '../utils/month'
+import { loadClubProfile, saveClubProfile } from '../features/promotion/clubProfile'
 
 const DataContext = createContext(null)
 
@@ -13,6 +15,7 @@ export function useData() {
 }
 
 export function DataProvider({ children }) {
+  const [clubProfile, setClubProfile] = useState({})
   const [members, setMembers] = useState([])
   const [months, setMonths] = useState([])
   const [payments, setPayments] = useState([])
@@ -43,23 +46,12 @@ export function DataProvider({ children }) {
     await put(STORES.activity, entry)
   }, [])
 
-  const ensureCurrentMonth = useCallback(async (memberList, monthList, paymentList) => {
+  const ensureCurrentMonth = useCallback(async (monthList) => {
     const mid = currentMonthId()
-    if (monthList.find((m) => m.id === mid)) return { months: monthList, payments: paymentList }
-    const activeMembers = memberList.filter((m) => m.status === 'active')
-    const newMonth = { id: mid, createdAt: Date.now() }
-    const newPayments = activeMembers.map((m) => ({
-      id: uid('pay'),
-      monthId: mid,
-      memberId: m.id,
-      defaultFee: m.defaultFee,
-      amountPaid: 0,
-      status: 'unpaid',
-      updatedAt: Date.now(),
-    }))
-    await put(STORES.months, newMonth)
-    for (const p of newPayments) await put(STORES.payments, p)
-    return { months: [...monthList, newMonth], payments: [...paymentList, ...newPayments] }
+    if (monthList.some((month) => month.id === mid)) return monthList
+    const month = { id: mid, createdAt: Date.now() }
+    await put(STORES.months, month)
+    return [...monthList, month]
   }, [])
 
   const [loadError, setLoadError] = useState(null)
@@ -74,15 +66,12 @@ export function DataProvider({ children }) {
         let fi = await getAll(STORES.fines)
         const ex = await getAll(STORES.expenses)
         const act = await getAll(STORES.activity)
+        const profile = await loadClubProfile()
 
         if (m.length === 0 && mo.length === 0) {
           m = buildSeedMembers()
           for (const mem of m) await put(STORES.members, mem)
-          const seeded = buildSeedMonthAndPayments(m)
-          await put(STORES.months, seeded.month)
-          for (const p of seeded.payments) await put(STORES.payments, p)
-          mo = [seeded.month]
-          pay = seeded.payments
+          mo = await ensureCurrentMonth(mo)
         } else {
           // Self-heal: earlier versions of the app deleted a member but left their
           // payments/fines behind, which kept inflating member counts and totals
@@ -97,12 +86,11 @@ export function DataProvider({ children }) {
             fi = fi.filter((f) => memberIds.has(f.memberId))
           }
 
-          const ensured = await ensureCurrentMonth(m, mo, pay)
-          mo = ensured.months
-          pay = ensured.payments
+          mo = await ensureCurrentMonth(mo)
         }
 
         if (cancelled) return
+        setClubProfile(profile)
         setMembers(m)
         setMonths(mo)
         setPayments(pay)
@@ -123,43 +111,24 @@ export function DataProvider({ children }) {
   // ---------- Members ----------
   const addMember = useCallback(async (data) => {
     flashSaving()
-    const member = {
-      id: uid('mem'),
-      name: data.name,
-      joiningDate: data.joiningDate || new Date().toISOString().slice(0, 10),
-      defaultFee: Number(data.defaultFee) || 0,
-      phone: data.phone || '',
-      notes: data.notes || '',
-      status: 'active',
-      createdAt: Date.now(),
-    }
-    await put(STORES.members, member)
-    setMembers((m) => [...m, member])
-
-    const mid = currentMonthId()
-    if (months.find((mo) => mo.id === mid)) {
-      const payment = {
-        id: uid('pay'), monthId: mid, memberId: member.id,
-        defaultFee: member.defaultFee, amountPaid: 0, status: 'unpaid', updatedAt: Date.now(),
-      }
-      await put(STORES.payments, payment)
-      setPayments((p) => [...p, payment])
-    }
+    const member = await createMember(data)
+    setMembers((list) => [...list, member])
     logActivity(`Added member ${member.name}`)
     pushToast(`${member.name} added`)
     return member
-  }, [months, flashSaving, logActivity, pushToast])
+  }, [flashSaving, logActivity, pushToast])
 
   const updateMember = useCallback(async (id, patch) => {
     flashSaving()
-    setMembers((list) => {
-      const updated = list.map((m) => (m.id === id ? { ...m, ...patch } : m))
-      const changed = updated.find((m) => m.id === id)
-      put(STORES.members, changed)
-      return updated
-    })
+    const updated = await saveMemberChanges(id, patch)
+    setMembers((list) => list.map((member) => member.id === id ? updated : member))
     logActivity(`Updated member details`)
   }, [flashSaving, logActivity])
+
+  const setSemesterDues = useCallback(async (id, semesterId, status) => {
+    const updated = await saveSemesterDues(id, semesterId, status)
+    setMembers((list) => list.map((member) => member.id === id ? updated : member))
+  }, [])
 
   const deleteMember = useCallback(async (id) => {
     flashSaving()
@@ -180,29 +149,6 @@ export function DataProvider({ children }) {
     pushToast(`${target?.name || 'Member'} deleted`, 'danger')
   }, [members, flashSaving, logActivity, pushToast])
 
-  // ---------- Payments ----------
-  const upsertPayment = useCallback(async (monthId, memberId, patch) => {
-    flashSaving()
-    setPayments((list) => {
-      const existing = list.find((p) => p.monthId === monthId && p.memberId === memberId)
-      const member = members.find((m) => m.id === memberId)
-      const base = existing || {
-        id: uid('pay'), monthId, memberId,
-        defaultFee: member?.defaultFee || 0, amountPaid: 0, status: 'unpaid', updatedAt: Date.now(),
-      }
-      // The fee always comes live from the member's current Monthly Fee, never
-      // from whatever was passed in or stored before — so changing a member's
-      // fee is instantly reflected here without editing old payment records.
-      const fee = Number(member?.defaultFee) || 0
-      const merged = { ...base, ...patch, defaultFee: fee, updatedAt: Date.now() }
-      const paid = Number(merged.amountPaid) || 0
-      merged.status = paid <= 0 ? 'unpaid' : paid >= fee ? 'paid' : 'partial'
-      put(STORES.payments, merged)
-      const others = list.filter((p) => !(p.monthId === monthId && p.memberId === memberId))
-      return [...others, merged]
-    })
-  }, [members, flashSaving])
-
   // ---------- Last month carry-over ----------
   // Club-level: add last month's leftover balance into this month's total budget.
   const setCarriedForward = useCallback(async (monthId, amount) => {
@@ -216,7 +162,7 @@ export function DataProvider({ children }) {
       const others = list.filter((m) => m.id !== monthId)
       return [...others, updated]
     })
-    logActivity(value > 0 ? `Added Rs ${value} carried forward from last month to this month's total` : `Cleared last month's carried-forward amount`)
+    logActivity(value > 0 ? `Added ${value} carried forward from last month to this month's total` : `Cleared last month's carried-forward amount`)
     pushToast(value > 0 ? "Last month's balance added to this month" : 'Carried-forward amount cleared')
   }, [flashSaving, logActivity, pushToast])
 
@@ -259,7 +205,7 @@ export function DataProvider({ children }) {
     await put(STORES.fines, fine)
     setFines((f) => [...f, fine])
     const member = members.find((m) => m.id === data.memberId)
-    logActivity(`Fine of Rs ${fine.amount} added for ${member?.name || 'member'}`)
+    logActivity(`Fine of ${fine.amount} added for ${member?.name || 'member'}`)
     pushToast('Fine added')
     return fine
   }, [members, flashSaving, logActivity, pushToast])
@@ -297,7 +243,7 @@ export function DataProvider({ children }) {
     }
     await put(STORES.expenses, expense)
     setExpenses((e) => [...e, expense])
-    logActivity(`Expense "${expense.title}" of Rs ${expense.amount} recorded`)
+    logActivity(`Expense "${expense.title}" of ${expense.amount} recorded`)
     pushToast('Expense added')
     return expense
   }, [flashSaving, logActivity, pushToast])
@@ -345,6 +291,12 @@ export function DataProvider({ children }) {
     pushToast('Restored')
   }, [lastDeleted, flashSaving, pushToast])
 
+  const updateClubProfile = useCallback(async (profile) => {
+    await saveClubProfile(profile)
+    setClubProfile(profile)
+    pushToast('동아리 홍보 정보를 저장했습니다.')
+  }, [pushToast])
+
   // ---------- Backup ----------
   const exportBackup = useCallback(async () => {
     return exportAllData()
@@ -357,20 +309,21 @@ export function DataProvider({ children }) {
     const pay = await getAll(STORES.payments)
     const fi = await getAll(STORES.fines)
     const ex = await getAll(STORES.expenses)
+    setClubProfile(await loadClubProfile())
     setMembers(m); setMonths(mo); setPayments(pay); setFines(fi); setExpenses(ex)
     pushToast('Backup restored')
   }, [pushToast])
 
   const value = useMemo(() => ({
-    loading, loadError, members, months, payments, fines, expenses, activity,
+    loading, loadError, members, months, payments, fines, expenses, activity, clubProfile, updateClubProfile,
     saveStatus, toasts, lastDeleted,
-    addMember, updateMember, deleteMember,
-    upsertPayment, setCarriedForward, setPendingFromLastMonth,
+    addMember, updateMember, deleteMember, setSemesterDues,
+    setCarriedForward, setPendingFromLastMonth,
     addFine, updateFine, deleteFine,
     addExpense, updateExpense, deleteExpense,
     undoLastDelete, exportBackup, importBackup, pushToast,
-  }), [loading, loadError, members, months, payments, fines, expenses, activity, saveStatus, toasts, lastDeleted,
-    addMember, updateMember, deleteMember, upsertPayment, setCarriedForward, setPendingFromLastMonth,
+  }), [loading, loadError, members, months, payments, fines, expenses, activity, clubProfile, updateClubProfile, saveStatus, toasts, lastDeleted,
+    addMember, updateMember, deleteMember, setSemesterDues, setCarriedForward, setPendingFromLastMonth,
     addFine, updateFine, deleteFine,
     addExpense, updateExpense, deleteExpense, undoLastDelete, exportBackup, importBackup, pushToast])
 

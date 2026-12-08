@@ -43,13 +43,15 @@ function UserArea() {
 }
 
 export default function PlatformLayout() {
-  const { hasClubs, isAdmin } = useAuth()
+  const { hasClubs } = useAuth()
 
   // 소속 동아리가 있으면 "동아리 관리", 없거나 비로그인이면 "동아리 안내"
+  // 관리 창(/admin, 팀원 B의 게시판·출석·회비 화면)은 회장뿐 아니라 부원도 들어갈 수 있게
+  // 동아리에 소속된 계정(hasClubs)이면 모두 메뉴에 보여 준다
   const menu = [
     { to: '/', label: '전체 동아리', end: true },
     hasClubs ? { to: '/my', label: '동아리 관리' } : { to: '/guide', label: '동아리 안내' },
-    ...(isAdmin ? [{ to: '/admin', label: '회비 관리' }] : []),
+    ...(hasClubs ? [{ to: '/admin', label: '관리 창' }] : []),
   ]
 
   return (

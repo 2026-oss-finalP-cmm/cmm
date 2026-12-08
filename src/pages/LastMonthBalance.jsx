@@ -148,7 +148,6 @@ export default function LastMonthBalance() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-sm text-ink-900 dark:text-white truncate">{member.name}</p>
-                    <p className="text-xs text-ink-400">Fee {formatCurrency(member.defaultFee)}/mo</p>
                   </div>
                 </div>
 

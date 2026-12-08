@@ -1,6 +1,6 @@
 export function formatCurrency(n) {
   const num = Number(n) || 0
-  return 'Rs ' + num.toLocaleString('en-PK', { maximumFractionDigits: 0 })
+  return num.toLocaleString('ko-KR', { maximumFractionDigits: 0 })
 }
 
 export function formatDate(d) {
@@ -9,6 +9,13 @@ export function formatDate(d) {
   const date = d instanceof Date ? d : new Date(d)
   if (Number.isNaN(date.getTime())) return ''
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+export function formatMonthDay(d) {
+  if (!d && d !== 0) return ''
+  const date = new Date(d)
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })
 }
 
 export function formatDateTime(d) {

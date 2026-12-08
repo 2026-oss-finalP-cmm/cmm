@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Info, UserPlus, Wallet, Receipt, PlusCircle, FileBarChart, DatabaseBackup,
+  Info, UserPlus, Wallet, Receipt, FileBarChart, DatabaseBackup,
   HelpCircle, ChevronDown, ShieldCheck,
 } from 'lucide-react'
 
@@ -9,8 +9,8 @@ const SECTIONS = [
     icon: Info,
     title: 'About the Application',
     body: [
-      'This app replaces the club\'s Excel sheet for tracking members, monthly fees, fines, and expenses.',
-      'Every month is tracked separately, so recording this month\'s payments never changes last month\'s records.',
+      'This app replaces the club\'s Excel sheet for tracking members, semester dues, fines, and expenses.',
+      'Dues are recorded once per semester.',
       'All your data is saved automatically on this device the moment you make a change — there is no "Save" button to remember.',
     ],
   },
@@ -20,20 +20,16 @@ const SECTIONS = [
     body: [
       '1. Open Members from the sidebar (or the menu button on mobile).',
       '2. Tap the Add button in the top right.',
-      '3. Enter the member\'s name and their monthly fee (e.g. 2000). Each member can have a different fee — it\'s how much they\'re expected to pay every month, and you can change it any time from their profile.',
-      '4. Optionally add a phone number, joining date, or notes.',
-      '5. Tap Add Member. They will now appear in every month going forward.',
+      '3. Enter the member’s name, birthday, and phone number. A nickname and notes are optional.',
+      '4. Choose the semester dues status and save.',
     ],
   },
   {
     icon: Wallet,
-    title: 'How to Record Monthly Payments',
+    title: 'How to Record Semester Dues',
     body: [
-      '1. Open Monthly Payments from the sidebar.',
-      '2. Use the arrows at the top to move between months, or find a member with the search box.',
-      '3. Tap a member\'s card to enter how much they paid.',
-      '4. Tap "Mark Full" to record the full expected fee in one tap, or type a custom amount for a partial payment.',
-      '5. The status (Paid / Partially Paid / Not Paid) and the remaining amount are calculated for you automatically.',
+      '1. Open 회비 제출 내역 from the sidebar.',
+      '2. Choose 납부 or 비납부 for a member in the current semester.',
     ],
   },
   {
@@ -45,16 +41,6 @@ const SECTIONS = [
       '3. Enter the reason for the fine (e.g. "Came 20 minutes late") and the amount.',
       '4. Mark the fine as Paid or Unpaid. You can change this later with a single tap from the Fines list.',
       '5. Add any extra notes if needed, then tap Add Fine. There is no limit to how many fines a member can have.',
-    ],
-  },
-  {
-    icon: PlusCircle,
-    title: 'How to Add an Expense',
-    body: [
-      '1. Open Expenses from the sidebar.',
-      '2. Tap Add, then pick a common expense (Guard Salary, Shuttle, Tea, etc.) or type your own.',
-      '3. Enter the amount, date, and an optional description.',
-      '4. Tap Add Expense. It is automatically counted in that month\'s report and financial summary.',
     ],
   },
   {
@@ -81,9 +67,7 @@ const SECTIONS = [
 const FAQ = [
   { q: 'Is my data sent to the internet?', a: 'No. Everything is stored only on this device using your browser\'s IndexedDB storage. Nothing is uploaded anywhere unless you manually export and share a backup file.' },
   { q: 'What happens if I close the app without saving?', a: 'Every change is saved automatically the instant you make it — there is nothing to lose by closing the app.' },
-  { q: 'Can I edit a payment after I\'ve recorded it?', a: 'Yes. Go to Monthly Payments, find the member for the correct month, and tap their payment to update it.' },
-  { q: 'What does "Monthly Fee" mean?', a: 'It\'s how much a specific member is expected to pay each month — different members can have different fees. If you change it from their profile, every report and the Monthly Payments page update to the new amount immediately, including past months.' },
-  { q: 'Will editing this month change last month\'s numbers?', a: 'No. Every month\'s payments and expenses are stored completely separately, so editing the current month never affects previous months.' },
+  { q: 'Can I change a dues status?', a: 'Yes. Open 회비 제출 내역 and change the member’s status for the current semester.' },
   { q: 'How do I get my club data onto a new phone?', a: 'Use Backup & Restore: export a backup file on the old phone, then import that same file on the new one.' },
   { q: 'Can I recover something I deleted by mistake?', a: 'Right after deleting a member, fine, or expense, a "Restore Last Deleted Item" option appears on the Backup & Restore page — use it right away for a quick undo.' },
 ]

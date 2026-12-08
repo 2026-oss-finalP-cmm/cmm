@@ -4,6 +4,7 @@ import { ArrowLeft, Phone, Calendar, Wallet, Receipt, Pencil, Trash2, Power } fr
 import { useData } from '../context/DataContext'
 import { formatCurrency, formatDate } from '../utils/format'
 import { monthLabel } from '../utils/month'
+import { currentSemester } from '../utils/semester'
 import { paymentStatus } from '../utils/finance'
 import StatusPill from '../components/StatusPill'
 import Sheet from '../components/Sheet'
@@ -35,6 +36,9 @@ export default function MemberProfile() {
     return <EmptyState title="Member not found" message="This member may have been removed." action={<button onClick={() => navigate('/members')} className="btn-primary px-5">Back to Members</button>} />
   }
 
+  const semester = currentSemester()
+  const duesLabel = member.semesterDues?.[semester.id] === 'paid' ? '납부' : '비납부'
+
   return (
     <div className="space-y-5">
       <button onClick={() => navigate('/members')} className="flex items-center gap-1.5 text-sm font-medium text-ink-600 dark:text-cloud-200">
@@ -50,11 +54,13 @@ export default function MemberProfile() {
             <h2 className="font-display font-extrabold text-xl text-ink-900 dark:text-white">{member.name}</h2>
             <StatusPill status={member.status} />
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-ink-400">
-            <span className="flex items-center gap-1"><Calendar size={13} /> Joined {formatDate(member.joiningDate)}</span>
-            {member.phone && <span className="flex items-center gap-1"><Phone size={13} /> {member.phone}</span>}
-            <span className="flex items-center gap-1"><Wallet size={13} /> {formatCurrency(member.defaultFee)}/mo</span>
-          </div>
+          <h3 className="mt-3 text-sm font-semibold">기본 인적사항</h3>
+          <dl className="mt-2 grid gap-2 text-xs text-ink-600 dark:text-cloud-200 sm:grid-cols-2">
+            <div className="flex items-center gap-1.5"><dt>별명</dt><dd>{member.nickname || '미입력'}</dd></div>
+            <div className="flex items-center gap-1.5"><Calendar size={13} aria-hidden="true" /><dt>생일</dt><dd>{member.birthDate || '미입력'}</dd></div>
+            <div className="flex items-center gap-1.5"><Phone size={13} aria-hidden="true" /><dt>전화번호</dt><dd>{member.phone || '미입력'}</dd></div>
+            <div className="flex items-center gap-1.5"><Wallet size={13} aria-hidden="true" /><dt>{semester.label} 회비</dt><dd>{duesLabel}</dd></div>
+          </dl>
           {member.notes && <p className="text-sm text-ink-600 dark:text-cloud-200 mt-2">{member.notes}</p>}
         </div>
       </div>
@@ -75,7 +81,7 @@ export default function MemberProfile() {
       </div>
 
       <div className="card">
-        <h3 className="font-display font-bold text-ink-900 dark:text-white mb-3 flex items-center gap-2"><Wallet size={17} /> Payment History</h3>
+        <h3 className="font-display font-bold text-ink-900 dark:text-white mb-3 flex items-center gap-2"><Wallet size={17} /> 이전 납부 기록</h3>
         {memberPayments.length === 0 ? <p className="text-sm text-ink-400 py-4 text-center">No payment records yet.</p> : (
           <ul className="divide-y divide-cloud-100 dark:divide-white/5">
             {memberPayments.map((p) => (
@@ -111,7 +117,7 @@ export default function MemberProfile() {
         )}
       </div>
 
-      <Sheet open={editOpen} onClose={() => setEditOpen(false)} title="Edit Member">
+      <Sheet open={editOpen} onClose={() => setEditOpen(false)} title="회원 정보 수정">
         <MemberForm member={member} onDone={() => setEditOpen(false)} />
       </Sheet>
       <ConfirmDialog

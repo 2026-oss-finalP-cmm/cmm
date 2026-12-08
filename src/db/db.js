@@ -1,7 +1,7 @@
 import { openDB } from 'idb'
 
 const DB_NAME = 'makki-club-db'
-const DB_VERSION = 1
+const DB_VERSION = 3
 
 export const STORES = {
   members: 'members',
@@ -10,6 +10,8 @@ export const STORES = {
   fines: 'fines',
   expenses: 'expenses',
   activity: 'activity',
+  boardPosts: 'boardPosts',
+  attendance: 'attendance',
   meta: 'meta',
 }
 
@@ -41,6 +43,12 @@ export function getDB() {
         }
         if (!db.objectStoreNames.contains(STORES.activity)) {
           db.createObjectStore(STORES.activity, { keyPath: 'id' })
+        }
+        if (!db.objectStoreNames.contains(STORES.boardPosts)) {
+          db.createObjectStore(STORES.boardPosts, { keyPath: 'id' })
+        }
+        if (!db.objectStoreNames.contains(STORES.attendance)) {
+          db.createObjectStore(STORES.attendance, { keyPath: 'date' })
         }
         if (!db.objectStoreNames.contains(STORES.meta)) {
           db.createObjectStore(STORES.meta, { keyPath: 'key' })
