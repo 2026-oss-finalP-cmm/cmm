@@ -6,7 +6,6 @@ import StatusPill from '../components/StatusPill'
 import EmptyState from '../components/EmptyState'
 import Sheet from '../components/Sheet'
 import MemberForm from '../features/members/MemberForm'
-import { formatCurrency } from '../utils/format'
 
 export default function Members() {
   const { members } = useData()
@@ -18,7 +17,7 @@ export default function Members() {
   const filtered = useMemo(() => {
     return members
       .filter((m) => (filter === 'all' ? true : m.status === filter))
-      .filter((m) => m.name.toLowerCase().includes(q.toLowerCase()))
+      .filter((m) => [m.name, m.nickname].some((value) => value?.toLowerCase().includes(q.trim().toLowerCase())))
       .sort((a, b) => a.name.localeCompare(b.name))
   }, [members, q, filter])
 
@@ -27,10 +26,10 @@ export default function Members() {
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-2 bg-cloud-100 dark:bg-white/5 rounded-2xl px-3.5 py-3 flex-1">
           <Search size={17} className="text-ink-400 shrink-0" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" className="bg-transparent outline-none text-sm w-full" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름 또는 별명 검색" className="bg-transparent outline-none text-sm w-full" />
         </div>
-        <button onClick={() => setAddOpen(true)} className="btn-primary px-4 flex items-center gap-2 shrink-0">
-          <UserPlus size={17} /> <span className="hidden sm:inline">Add</span>
+        <button onClick={() => setAddOpen(true)} aria-label="멤버 추가" className="btn-primary px-4 flex items-center gap-2 shrink-0">
+          <UserPlus size={17} /> <span className="hidden sm:inline">멤버 추가</span>
         </button>
       </div>
 
@@ -53,8 +52,7 @@ export default function Members() {
                 {m.name.charAt(0)}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-sm text-ink-900 dark:text-white truncate">{m.name}</p>
-                <p className="text-xs text-ink-400">{formatCurrency(m.defaultFee)}/mo</p>
+                <p className="font-semibold text-sm text-ink-900 dark:text-white truncate">{m.name}{m.nickname && ` (${m.nickname})`}</p>
               </div>
               <StatusPill status={m.status} />
               <ChevronRight size={16} className="text-ink-400 shrink-0" />
@@ -63,7 +61,7 @@ export default function Members() {
         </div>
       )}
 
-      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Add Member">
+      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="멤버 추가">
         <MemberForm onDone={() => setAddOpen(false)} />
       </Sheet>
     </div>

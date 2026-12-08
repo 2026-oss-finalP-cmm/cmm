@@ -1,47 +1,32 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Users, Wallet, Receipt, TrendingUp, TrendingDown, PlusCircle, UserPlus, ClipboardList, CheckCircle2, ArrowRight, PiggyBank } from 'lucide-react'
+import { Users, CalendarPlus, UserCheck, MapPin, ClipboardList, CheckCircle2, ArrowRight } from 'lucide-react'
 import { useData } from '../context/DataContext'
 import StatCard from '../components/StatCard'
 import Skeleton from '../components/Skeleton'
-import { currentMonthId, monthLabel, shiftMonthId } from '../utils/month'
-import { formatCurrency, formatDate } from '../utils/format'
-import { buildMonthSummary } from '../utils/finance'
-import Sheet from '../components/Sheet'
-import MemberForm from '../features/members/MemberForm'
-import FineForm from '../features/fines/FineForm'
-import ExpenseForm from '../features/expenses/ExpenseForm'
+import { currentMonthId, monthLabel } from '../utils/month'
+import { formatDate } from '../utils/format'
+import { currentSemester } from '../utils/semester'
+import ClubBoard from '../features/board/ClubBoard'
+import AttendanceDialog from '../features/attendance/AttendanceDialog'
 
-export default function Dashboard() {
-  const { loading, members, months, payments, fines, expenses, activity, setCarriedForward, pushToast } = useData()
+export default function Dashboard({ author }) {
+  const { loading, members, activity, pushToast } = useData()
+  const [attendanceOpen, setAttendanceOpen] = useState(false)
   const navigate = useNavigate()
   const mid = currentMonthId()
-  const prevMid = shiftMonthId(mid, -1)
-  const [sheet, setSheet] = useState(null)
-
-  const summary = useMemo(
-    () => buildMonthSummary(mid, { members, payments, fines, expenses, activity, months }),
-    [mid, members, payments, fines, expenses, activity, months]
-  )
-
-  const prevSummary = useMemo(
-    () => buildMonthSummary(prevMid, { members, payments, fines, expenses, activity, months }),
-    [prevMid, members, payments, fines, expenses, activity, months]
-  )
-
-  const activeMembers = useMemo(() => members.filter((m) => m.status === 'active').length, [members])
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-28" />)}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-28" />)}
       </div>
     )
   }
 
-  const t = summary.totals
-  const prevRemaining = prevSummary.totals.remainingBudget
-  const alreadyCarried = t.carriedForward > 0
+  const semester = currentSemester()
+  const activeMembers = members.filter((member) => member.status === 'active')
+  const pendingMemberCount = activeMembers.filter((member) => member.semesterDues?.[semester.id] !== 'paid').length
 
   return (
     <div className="space-y-6">
@@ -50,68 +35,20 @@ export default function Dashboard() {
         <h2 className="font-display font-extrabold text-2xl text-ink-900 dark:text-white">Welcome back 👋</h2>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard label="Total Members" value={activeMembers} icon={Users} tone="blue" />
-        <StatCard label="Collected This Month" value={formatCurrency(t.contributionsReceived)} icon={Wallet} tone="green" sub={`of ${formatCurrency(t.expectedContributions)} expected`} />
-        <StatCard label="Collected Fines" value={formatCurrency(t.fineCollected)} icon={Receipt} tone="green" />
-        <StatCard label="Pending Fines" value={formatCurrency(t.finePending)} icon={Receipt} tone="amber" />
-        <StatCard label="Total Expenses" value={formatCurrency(t.totalExpenses)} icon={TrendingDown} tone="rose" />
-        <StatCard
-          label="Remaining Balance"
-          value={formatCurrency(t.remainingBudget)}
-          icon={t.remainingBudget >= 0 ? TrendingUp : TrendingDown}
-          tone={t.remainingBudget >= 0 ? 'green' : 'rose'}
-          sub={alreadyCarried ? `includes ${formatCurrency(t.carriedForward)} from last month` : undefined}
-        />
-        <StatCard label="Fully Paid Members" value={t.paidCount} icon={CheckCircle2} tone="green" sub={`${t.memberCount} total this month`} />
-        <StatCard label="Pending Payments" value={t.partialCount + t.unpaidCount} icon={ClipboardList} tone="amber" />
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <StatCard label="전체 회원 수" value={`${members.length}명`} icon={Users} tone="blue" />
+        <StatCard label="이번 학기 활동 인원 수" value={`${activeMembers.length}명`} icon={CheckCircle2} tone="green" />
+        <StatCard label="회비 미납 인원 수" value={`${pendingMemberCount}명 / ${members.length}명`} icon={ClipboardList} tone="amber" sub={semester.label} />
       </div>
 
-      <div className="card">
-        <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-500 text-white grid place-items-center shrink-0">
-            <PiggyBank size={19} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold text-sm text-ink-900 dark:text-white">Last Month's Balance — {monthLabel(prevMid)}</p>
-            <p className="text-xs text-ink-400">
-              {prevRemaining > 0
-                ? `Rs left over: ${formatCurrency(prevRemaining)}`
-                : prevRemaining < 0
-                  ? `Last month closed short by ${formatCurrency(Math.abs(prevRemaining))}`
-                  : 'Nothing left over last month'}
-            </p>
-          </div>
-        </div>
-        <div className="mt-3 flex gap-2">
-          {prevRemaining > 0 && !alreadyCarried && (
-            <button
-              onClick={async () => { await setCarriedForward(mid, prevRemaining); pushToast(`${formatCurrency(prevRemaining)} added to this month's total`) }}
-              className="btn-primary flex-1 text-sm"
-            >
-              Add {formatCurrency(prevRemaining)} to this month
-            </button>
-          )}
-          {prevRemaining > 0 && alreadyCarried && (
-            <button
-              onClick={() => setCarriedForward(mid, 0)}
-              className="btn-secondary flex-1 text-sm"
-            >
-              Remove carried-forward amount
-            </button>
-          )}
-          <button onClick={() => navigate('/last-month-balance')} className="btn-secondary flex-1 text-sm">
-            Member pending dues
-          </button>
-        </div>
-      </div>
+      <ClubBoard author={author} />
 
       <div>
         <h3 className="font-display font-bold text-ink-900 dark:text-white mb-3">Quick Actions</h3>
         <div className="grid grid-cols-3 gap-3">
-          <QuickAction icon={UserPlus} label="Add Member" onClick={() => setSheet('member')} tone="blue" />
-          <QuickAction icon={Receipt} label="Add Fine" onClick={() => setSheet('fine')} tone="amber" />
-          <QuickAction icon={PlusCircle} label="Add Expense" onClick={() => setSheet('expense')} tone="rose" />
+          <QuickAction icon={MapPin} label="장소 예약" disabled tone="blue" />
+          <QuickAction icon={UserCheck} label="출석 체크" onClick={() => setAttendanceOpen(true)} tone="amber" />
+          <QuickAction icon={CalendarPlus} label="일정 추가" disabled tone="rose" />
         </div>
       </div>
 
@@ -136,23 +73,24 @@ export default function Dashboard() {
         )}
       </div>
 
-      <Sheet open={sheet === 'member'} onClose={() => setSheet(null)} title="Add Member">
-        <MemberForm onDone={() => setSheet(null)} />
-      </Sheet>
-      <Sheet open={sheet === 'fine'} onClose={() => setSheet(null)} title="Add Fine">
-        <FineForm onDone={() => setSheet(null)} />
-      </Sheet>
-      <Sheet open={sheet === 'expense'} onClose={() => setSheet(null)} title="Add Expense">
-        <ExpenseForm onDone={() => setSheet(null)} />
-      </Sheet>
+      {attendanceOpen && (
+        <AttendanceDialog
+          members={activeMembers}
+          onClose={() => setAttendanceOpen(false)}
+          onSaved={() => {
+            setAttendanceOpen(false)
+            pushToast('출석 기록을 저장했습니다.')
+          }}
+        />
+      )}
     </div>
   )
 }
 
-function QuickAction({ icon: Icon, label, onClick, tone }) {
+function QuickAction({ icon: Icon, label, onClick, tone, disabled }) {
   const tones = { blue: 'from-blue-600 to-blue-500', amber: 'from-amber-500 to-amber-400', rose: 'from-rose-500 to-rose-400' }
   return (
-    <button onClick={onClick} className="card flex flex-col items-center gap-2 active:scale-95 transition-transform">
+    <button type="button" onClick={onClick} disabled={disabled} className="card flex flex-col items-center gap-2 enabled:active:scale-95 transition-transform disabled:opacity-60">
       <div className={`h-11 w-11 rounded-2xl bg-gradient-to-br ${tones[tone]} text-white grid place-items-center shadow-sm`}>
         <Icon size={20} />
       </div>

@@ -17,9 +17,7 @@ export function remainingAmount(defaultFee, amountPaid) {
 
 /** Build a complete, Excel-equivalent picture for a single month. */
 export function buildMonthSummary(monthId, { members, payments, fines, expenses, activity, months }) {
-  // Expected fee always comes live from the member's current Monthly Fee —
-  // never a frozen snapshot — so editing a member's fee instantly updates
-  // every report and the Monthly Payments page, past and present.
+  // Historical payment reports still read the fee on legacy member records.
   const monthPayments = payments
     .filter((p) => p.monthId === monthId)
     .map((p) => {

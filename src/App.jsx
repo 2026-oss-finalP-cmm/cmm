@@ -1,4 +1,5 @@
-import { HashRouter, Routes, Route } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { HashRouter, Navigate, Routes, Route } from 'react-router-dom'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { DataProvider, useData } from './context/DataContext'
 import { ThemeProvider } from './context/ThemeContext'
@@ -7,19 +8,39 @@ import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import Members from './pages/Members'
 import MemberProfile from './pages/MemberProfile'
-import MonthlyPayments from './pages/MonthlyPayments'
-import MonthlyRecords from './pages/MonthlyRecords'
+import SemesterDues from './pages/SemesterDues'
+import ClubSchedule from './pages/ClubSchedule'
 import Fines from './pages/Fines'
-import Expenses from './pages/Expenses'
+import ClubBoard from './features/board/ClubBoard'
+import { loadBoardSession, usesBoardApi } from './features/board/boardRepository'
 import Reports from './pages/Reports'
 import LastMonthBalance from './pages/LastMonthBalance'
 import Statistics from './pages/Statistics'
 import Settings from './pages/Settings'
 import BackupRestore from './pages/BackupRestore'
 import Help from './pages/Help'
+import ClubPromotion from './pages/ClubPromotion'
 
-function AppRoutes() {
-  const { loading, loadError } = useData()
+function AppRoutes({ session }) {
+  const { loading, loadError, members } = useData()
+  const [boardSession, setBoardSession] = useState(null)
+
+  useEffect(() => {
+    if (session || !usesBoardApi) return
+    let cancelled = false
+    loadBoardSession().then((value) => {
+      if (!cancelled) setBoardSession(value)
+    }).catch(() => {
+      if (!cancelled) setBoardSession(null)
+    })
+    return () => { cancelled = true }
+  }, [session])
+
+  const currentSession = session ?? boardSession
+  const membership = currentSession?.membership
+  const author = membership?.memberId && membership.memberName
+    ? { id: membership.memberId, name: membership.memberName }
+    : members.find((member) => member.id === membership?.memberId)
 
   if (loadError) {
     return (
@@ -45,7 +66,7 @@ function AppRoutes() {
       <div className="min-h-screen grid place-items-center app-shell">
         <div className="flex flex-col items-center gap-3">
           <div className="h-12 w-12 rounded-2xl bg-blue-600 grid place-items-center animate-pulse">
-            <span className="text-white font-display font-extrabold text-lg">MT</span>
+            <span className="text-white font-display font-extrabold text-lg">HAC</span>
           </div>
           <p className="text-sm text-ink-400">Loading your club data...</p>
         </div>
@@ -54,14 +75,16 @@ function AppRoutes() {
   }
   return (
     <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/months" element={<MonthlyRecords />} />
+      <Route element={<Layout session={currentSession} member={author} />}>
+        <Route path="/" element={<Dashboard author={author} />} />
+        <Route path="/months" element={<ClubSchedule />} />
         <Route path="/members" element={<Members />} />
         <Route path="/members/:id" element={<MemberProfile />} />
-        <Route path="/payments" element={<MonthlyPayments />} />
+        <Route path="/payments" element={<SemesterDues />} />
         <Route path="/fines" element={<Fines />} />
-        <Route path="/expenses" element={<Expenses />} />
+        <Route path="/promotion" element={<ClubPromotion />} />
+        <Route path="/board" element={<ClubBoard author={author} />} />
+        <Route path="/expenses" element={<Navigate to="/board" replace />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/last-month-balance" element={<LastMonthBalance />} />
         <Route path="/statistics" element={<Statistics />} />
@@ -73,13 +96,13 @@ function AppRoutes() {
   )
 }
 
-export default function App() {
+export default function App({ session = null }) {
   return (
     <ErrorBoundary>
       <ThemeProvider>
         <DataProvider>
           <HashRouter>
-            <AppRoutes />
+            <AppRoutes session={session} />
           </HashRouter>
         </DataProvider>
       </ThemeProvider>

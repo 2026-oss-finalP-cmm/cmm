@@ -34,7 +34,7 @@ export default function Settings() {
         <Info size={20} className="text-blue-500 shrink-0 mt-0.5" />
         <div>
           <p className="font-semibold text-sm text-ink-900 dark:text-white">About</p>
-          <p className="text-xs text-ink-400 mt-0.5">Makki Town Badminton Club Management System — built to replace manual Excel tracking with an easy, mobile-first finance app.</p>
+          <p className="text-xs text-ink-400 mt-0.5">HAC Badminton Club Management System — built to replace manual Excel tracking with an easy, mobile-first finance app.</p>
         </div>
       </div>
     </div>

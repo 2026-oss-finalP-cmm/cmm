@@ -29,7 +29,7 @@ export default function FineForm({ fine, onDone }) {
       <Field label="Reason for Fine" error={errors.reason} required>
         <input {...register('reason', { required: 'Reason is required' })} placeholder="e.g. Came 20 minutes late" className="input" />
       </Field>
-      <Field label="Fine Amount (Rs)" error={errors.amount} required>
+      <Field label="Fine Amount" error={errors.amount} required>
         <input type="number" inputMode="numeric" {...register('amount', { required: true, min: 1 })} className="input" />
       </Field>
       <Field label="Date">

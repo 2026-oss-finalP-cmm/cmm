@@ -3,37 +3,68 @@ import { useData } from '../../context/DataContext'
 
 export default function MemberForm({ member, onDone }) {
   const { addMember, updateMember } = useData()
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
-    defaultValues: member || {
-      name: '', joiningDate: new Date().toISOString().slice(0, 10), defaultFee: '', phone: '', notes: '',
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
+    defaultValues: {
+      name: member?.name || '',
+      nickname: member?.nickname || '',
+      birthDate: member?.birthDate || '',
+      phone: member?.phone || '',
+      notes: member?.notes || '',
+      initialPaymentStatus: 'unpaid',
     },
   })
 
-  async function onSubmit(data) {
-    if (member) await updateMember(member.id, { ...data, defaultFee: Number(data.defaultFee) })
-    else await addMember(data)
-    onDone?.()
+  async function onSubmit({ initialPaymentStatus, ...fields }) {
+    const profile = {
+      ...fields,
+      name: fields.name.trim(),
+      nickname: fields.nickname.trim(),
+      phone: fields.phone.trim(),
+    }
+    try {
+      if (member) await updateMember(member.id, profile)
+      else await addMember({ ...profile, initialPaymentStatus })
+      onDone?.()
+    } catch {
+      setError('root', { message: '회원 정보를 저장하지 못했습니다. 다시 시도해 주세요.' })
+    }
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <Field label="Full Name" error={errors.name} required>
-        <input {...register('name', { required: 'Name is required' })} placeholder="e.g. Ashfaq Ghuman" className="input" />
+      <Field label="이름" error={errors.name} required>
+        <input {...register('name', { validate: (value) => Boolean(value.trim()) || '이름을 입력해 주세요.' })} className="input" />
       </Field>
-      <Field label="Joining Date">
-        <input type="date" {...register('joiningDate')} className="input" />
+      <Field label="별명">
+        <input {...register('nickname')} className="input" />
       </Field>
-      <Field label="Monthly Fee (Rs)" error={errors.defaultFee} required>
-        <input type="number" inputMode="numeric" placeholder="e.g. 2000" {...register('defaultFee', { required: 'Monthly fee is required', min: 0 })} className="input" />
+      {!member && (
+        <fieldset>
+          <legend className="mb-1.5 text-xs font-semibold text-ink-600 dark:text-cloud-200">회비 납부 여부</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {[['paid', '납부'], ['unpaid', '비납부']].map(([value, label]) => (
+              <label key={value} className="cursor-pointer">
+                <input type="radio" value={value} {...register('initialPaymentStatus')} className="peer sr-only" />
+                <span className="btn-secondary block text-center peer-checked:bg-blue-600 peer-checked:text-white dark:peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500">
+                  {label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      <Field label="생일" error={errors.birthDate} required>
+        <input type="date" {...register('birthDate', { required: '생일을 입력해 주세요.' })} className="input" />
       </Field>
-      <Field label="Phone Number (Optional)">
-        <input {...register('phone')} placeholder="03xx-xxxxxxx" className="input" />
+      <Field label="전화번호" error={errors.phone} required>
+        <input type="tel" autoComplete="tel" placeholder="010-1234-5678" {...register('phone', { validate: (value) => Boolean(value.trim()) || '전화번호를 입력해 주세요.' })} className="input" />
       </Field>
-      <Field label="Notes (Optional)">
+      <Field label="메모">
         <textarea {...register('notes')} rows={2} className="input resize-none" />
       </Field>
-      <button disabled={isSubmitting} className="btn-primary w-full">
-        {member ? 'Save Changes' : 'Add Member'}
+      {errors.root && <p role="alert" className="text-sm text-rose-500">{errors.root.message}</p>}
+      <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
+        {member ? '변경사항 저장' : '멤버 추가'}
       </button>
     </form>
   )
