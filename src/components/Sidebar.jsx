@@ -5,8 +5,8 @@ import { useData } from '../context/DataContext'
 import { profilePhoto } from '../features/promotion/clubProfile'
 
 const NAV = [
-  { to: '/', label: '대시보드', icon: LayoutDashboard, end: true },
-  { to: '/members', label: '맴버관리', icon: Users },
+  { to: '/admin', label: '대시보드', icon: LayoutDashboard, end: true },
+  { to: '/members', label: '멤버 관리', icon: Users },
   { to: '/months', label: '동아리 일정', icon: CalendarDays },
   { to: '/board', label: '게시판', icon: MessageSquare },
   { label: '학교 내 장소 예약', icon: MapPin },
@@ -104,7 +104,7 @@ export function MobileSidebar({ open, onClose, member }) {
 }
 
 export function BottomNav() {
-  const items = NAV.filter(({ to }) => ["/", "/months", "/members", "/payments", "/fines"].includes(to))
+  const items = NAV.filter(({ to }) => ["/admin", "/months", "/members", "/payments", "/fines"].includes(to))
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-navy-900 border-t border-cloud-200 dark:border-white/5 pb-[env(safe-area-inset-bottom)]">
       <div className="grid grid-cols-5">

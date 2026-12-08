@@ -22,7 +22,7 @@ export default function Topbar({ onMenu, title, session, member }) {
         <h1 className="sr-only">{title}</h1>
 
         <nav aria-label="동아리 메뉴" className="order-last flex basis-full items-center gap-4 pb-2 text-sm font-medium md:order-none md:basis-auto md:pb-0">
-          <Link to="/" title={membership?.clubName} className="text-blue-600 dark:text-blue-400 hover:underline">
+          <Link to="/admin" title={membership?.clubName} className="text-blue-600 dark:text-blue-400 hover:underline">
             내 동아리
           </Link>
           <button type="button" disabled title="준비 중" className="text-ink-400">

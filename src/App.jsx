@@ -16,6 +16,16 @@ import { loadBoardSession, usesBoardApi } from './features/board/boardRepository
 import Settings from './pages/Settings'
 import ClubPromotion from './pages/ClubPromotion'
 import AttendanceLog from './pages/AttendanceLog'
+// 학생 화면 (A 담당: 전체 동아리, 동아리 페이지, 로그인/회원가입, 동아리 안내, 내 동아리)
+import PlatformLayout from './components/PlatformLayout'
+import Home from './pages/Home'
+import ClubDetail from './pages/ClubDetail'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
+import Guide from './pages/Guide'
+import MyClubs from './pages/MyClubs'
+import RequireAuth from './features/auth/RequireAuth'
+import { AuthProvider } from './context/AuthContext'
 
 function AppRoutes({ session }) {
   const { loading, loadError, members } = useData()
@@ -71,8 +81,19 @@ function AppRoutes({ session }) {
   }
   return (
     <Routes>
+      {/* 학생 화면: PlatformLayout(상단 메뉴) 아래. 첫 화면 "/"는 전체 동아리 목록 */}
+      <Route element={<PlatformLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/clubs/:id" element={<ClubDetail />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/guide" element={<Guide />} />
+        {/* /my 는 로그인해야 볼 수 있다: RequireAuth가 user 없으면 /login 으로 보냄 */}
+        <Route path="/my" element={<RequireAuth><MyClubs /></RequireAuth>} />
+      </Route>
+      {/* 동아리 관리 창(B 담당): 기존 Layout(사이드바) 아래. 대시보드는 "/" 대신 "/admin" */}
       <Route element={<Layout session={currentSession} member={author} />}>
-        <Route path="/" element={<Dashboard author={author} />} />
+        <Route path="/admin" element={<Dashboard author={author} />} />
         <Route path="/months" element={<ClubSchedule />} />
         <Route path="/members" element={<Members />} />
         <Route path="/members/:id" element={<MemberProfile />} />
@@ -93,9 +114,12 @@ export default function App({ session = null }) {
     <ErrorBoundary>
       <ThemeProvider>
         <DataProvider>
-          <HashRouter>
-            <AppRoutes session={session} />
-          </HashRouter>
+          {/* AuthProvider가 HashRouter 바깥에 있어야 로그인 정보가 모든 화면에서 유지된다 */}
+          <AuthProvider>
+            <HashRouter>
+              <AppRoutes session={session} />
+            </HashRouter>
+          </AuthProvider>
         </DataProvider>
       </ThemeProvider>
     </ErrorBoundary>

@@ -5,7 +5,7 @@ import Topbar from './Topbar'
 import Toasts from './Toasts'
 
 const TITLES = {
-  '/': 'Dashboard',
+  '/admin': 'Dashboard',
   '/months': '동아리 일정',
   '/members': 'Members',
   '/payments': 'Monthly Payments',
