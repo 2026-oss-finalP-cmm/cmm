@@ -1,3 +1,4 @@
+import { isFinePending } from '../features/fines/fineStatus'
 // Centralized, single-source-of-truth calculations.
 // Every page (Dashboard, Reports, Statistics, Monthly Records, Member Profile)
 // pulls numbers from these helpers so totals can never drift apart or disagree.
@@ -52,7 +53,7 @@ export function buildMonthSummary(monthId, { members, payments, fines, expenses,
         ...f,
         member,
         memberName: member?.name || 'Unknown member',
-        remaining: f.status === 'paid' ? 0 : Number(f.amount) || 0,
+        remaining: isFinePending(f) ? Number(f.amount) || 0 : 0,
       }
     })
     .filter((f) => f.member)
@@ -67,9 +68,9 @@ export function buildMonthSummary(monthId, { members, payments, fines, expenses,
       p.fineReason = '—'
       p.fineAmount = 0
     } else {
-      const allPaid = memberFines.every((f) => f.status === 'paid')
+      const hasPending = memberFines.some(isFinePending)
       const anyPaid = memberFines.some((f) => f.status === 'paid')
-      p.fineStatus = allPaid ? 'paid' : anyPaid ? 'partial' : 'unpaid'
+      p.fineStatus = hasPending ? (anyPaid ? 'partial' : 'unpaid') : (anyPaid ? 'paid' : 'skipped')
       p.fineReason = memberFines.map((f) => f.reason).filter(Boolean).join(', ') || '—'
       p.fineAmount = memberFines.reduce((s, f) => s + (Number(f.amount) || 0), 0)
     }
@@ -87,7 +88,7 @@ export function buildMonthSummary(monthId, { members, payments, fines, expenses,
   const expectedContributions = monthPayments.reduce((s, p) => s + p.expectedFee, 0)
   const fineTotal = monthFines.reduce((s, f) => s + (Number(f.amount) || 0), 0)
   const fineCollected = monthFines.filter((f) => f.status === 'paid').reduce((s, f) => s + (Number(f.amount) || 0), 0)
-  const finePending = fineTotal - fineCollected
+  const finePending = monthFines.reduce((sum, fine) => sum + fine.remaining, 0)
 
   // Club-level amount carried forward from last month's leftover balance —
   // written on the Last Month Pending page once someone confirms it — folds

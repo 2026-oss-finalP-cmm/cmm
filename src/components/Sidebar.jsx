@@ -1,26 +1,20 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Users, CalendarDays, Wallet, Receipt, FileBarChart, PieChart, Settings, DatabaseBackup, HelpCircle, X, PiggyBank, MapPin, Info, Megaphone, MessageSquare } from 'lucide-react'
+import { LayoutDashboard, Users, CalendarDays, Wallet, Receipt, Settings, X, MapPin, UserCheck, Megaphone, MessageSquare } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useData } from '../context/DataContext'
 import { profilePhoto } from '../features/promotion/clubProfile'
 
 const NAV = [
   { to: '/', label: '대시보드', icon: LayoutDashboard, end: true },
-  { to: '/members', label: '멤버 관리', icon: Users },
+  { to: '/members', label: '맴버관리', icon: Users },
   { to: '/months', label: '동아리 일정', icon: CalendarDays },
-  { to: '/payments', label: '회비 제출 내역', icon: Wallet },
   { to: '/board', label: '게시판', icon: MessageSquare },
-  { to: '/statistics', label: '회비 통계', icon: PieChart },
-  // 아직 없는 화면은 이름만 보여 줍니다.
   { label: '학교 내 장소 예약', icon: MapPin },
-  { label: '동아리 소개 설정', icon: Info },
+  { to: '/attendance', label: '출석관리부', icon: UserCheck },
+  { to: '/payments', label: '회비제출내역', icon: Wallet },
+  { to: '/fines', label: '벌금관리', icon: Receipt },
   { to: '/promotion', label: '동아리 홍보', icon: Megaphone },
-  { to: '/fines', label: '벌금 관리', icon: Receipt },
-  { to: '/reports', label: '보고서', icon: FileBarChart },
-  { to: '/last-month-balance', label: '지난달 잔액', icon: PiggyBank },
   { to: '/settings', label: '설정', icon: Settings },
-  { to: '/backup', label: '백업 및 복원', icon: DatabaseBackup },
-  { to: '/help', label: '도움말', icon: HelpCircle },
 ]
 
 export function Brand({ member }) {
@@ -38,6 +32,7 @@ export function Brand({ member }) {
       </div>
       <div className="min-w-0">
         <p className="truncate font-display font-extrabold leading-tight text-[15px] text-ink-900 dark:text-white">{clubProfile.name || 'HAC'}</p>
+        {clubProfile.division && <p className="truncate text-xs text-ink-400">{clubProfile.division}</p>}
         {member && <p className="text-xs text-ink-400 -mt-0.5">{member.name} 멤버님</p>}
       </div>
     </div>

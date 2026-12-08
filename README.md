@@ -279,3 +279,21 @@ FAST NUCES
 | `DELETE /posts/:postId/comments/:commentId` | | 댓글 목록이 반영된 게시글 |
 
 게시글은 `id`, `authorId`, `authorName`, `body`, `createdAt`, `comments`와 수정 시 `updatedAt`을 사용합니다. 댓글은 `id`, `authorId`, `authorName`, `body`, `createdAt`과 수정 시 `updatedAt`을 사용합니다. 타임스탬프 단위는 밀리초입니다. 서버는 세션에서 작성자를 결정하고 수정·삭제 시 게시글과 댓글의 소유권을 검증해야 합니다. 기존 IndexedDB 데이터는 로컬에 남으며 API 모드에서는 서버 데이터를 표시합니다.
+
+### 동아리 일정 API 연결
+
+동아리 일정은 기본적으로 IndexedDB의 `clubEvents`에 저장되며 앱 백업에 포함됩니다. 백엔드에서 일정을 관리하려면 Vite 환경에 `VITE_SCHEDULE_API_URL`을 설정하세요. 예를 들어 `/api/schedule`을 설정하면 아래 경로에 해당 접두어가 붙고 브라우저가 세션 쿠키를 함께 전송합니다.
+
+| 요청 | 입력 | 성공 응답 |
+| --- | --- | --- |
+| `GET /events` | | 일정 배열 |
+| `POST /events` | `{ date, title, notes, time, endTime, color, recurrence }` | 생성된 일정 |
+| `PATCH /events/:id` | `{ date, title, notes, time, endTime, color, recurrence }` | 수정된 일정 |
+| `DELETE /events/:id` | | `204` |
+
+일정 응답은 문자열 `id`, 날짜 `date` (YYYY-MM-DD), 제목 `title`, 내용 `notes`를 사용합니다. 서버는 세션으로 동아리 범위와 편집 권한을 확인해야 합니다. API 모드에서는 서버의 일정 데이터를 표시합니다.
+
+- `time`과 `endTime`은 시작·종료 시간이며 24시간제 `HH:mm` (5분 단위)입니다. 종일 일정은 두 값 모두 빈 문자열입니다. 종료 시간은 생략 가능하며, 지정하면 같은 날 시작 시간보다 늦어야 합니다.
+- `color`는 `red`, `yellow`, `sky` 또는 기본 테두리인 빈 문자열입니다.
+- `recurrence`는 단일 일정이면 `null`, 매주 반복이면 `{ weekdays, endDate }`입니다. `weekdays`는 일요일 0부터 토요일 6까지의 정수 배열이며 하나 이상을 갖습니다. 반복은 `date`부터 `endDate`까지 양쪽 날짜를 포함합니다. 수정·삭제 요청은 반복 일정 전체에 적용됩니다.
+- 이전에 저장한 일정에 이 필드가 없으면 종일, 기본 테두리, 단일 일정으로 표시됩니다.

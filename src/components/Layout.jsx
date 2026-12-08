@@ -11,12 +11,9 @@ const TITLES = {
   '/payments': 'Monthly Payments',
   '/fines': 'Fine Management',
   '/board': '동아리 게시판',
+  '/attendance': '출석관리부',
   '/promotion': '동아리 홍보',
-  '/reports': 'Reports',
-  '/statistics': 'Statistics',
   '/settings': 'Settings',
-  '/backup': 'Backup & Restore',
-  '/help': 'Help & Instructions',
 }
 
 export default function Layout({ session, member }) {

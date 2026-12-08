@@ -1,10 +1,17 @@
+import { addDays, startOfDay } from 'date-fns'
+import { semesterSchedule } from '../utils/semester'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react'
-import { getAll, put, remove, getByIndex, exportAllData, importAllData, STORES } from '../db/db'
+import { getAll, getDB, put, remove, exportAllData, importAllData, STORES } from '../db/db'
 import { createMember, saveMemberChanges, saveSemesterDues } from '../db/memberRepository'
 import { buildSeedMembers } from '../db/seed'
 import { uid } from '../utils/format'
 import { currentMonthId } from '../utils/month'
 import { loadClubProfile, saveClubProfile } from '../features/promotion/clubProfile'
+import { deleteAttendance, preserveAttendanceAndDeleteMember, saveAttendance } from '../features/attendance/attendanceRepository'
+
+import { defaultFineSettings, loadFineSettings, saveFineSettings } from '../features/fines/fineSettings'
+
+import { deleteFineBatch, saveFineBatch } from '../features/fines/fineRecords'
 
 const DataContext = createContext(null)
 
@@ -16,10 +23,15 @@ export function useData() {
 
 export function DataProvider({ children }) {
   const [clubProfile, setClubProfile] = useState({})
+  const [semesterOverrides, setSemesterOverrides] = useState({})
+  const [today, setToday] = useState(() => new Date())
+  const schedule = useMemo(() => semesterSchedule(today, semesterOverrides), [today, semesterOverrides])
   const [members, setMembers] = useState([])
   const [months, setMonths] = useState([])
   const [payments, setPayments] = useState([])
   const [fines, setFines] = useState([])
+  const [attendanceRecords, setAttendanceRecords] = useState([])
+  const [fineSettings, setFineSettings] = useState(defaultFineSettings)
   const [expenses, setExpenses] = useState([])
   const [activity, setActivity] = useState([])
   const [loading, setLoading] = useState(true)
@@ -27,6 +39,17 @@ export function DataProvider({ children }) {
   const [toasts, setToasts] = useState([])
   const [lastDeleted, setLastDeleted] = useState(null)
   const savingTimer = useRef(null)
+
+  useEffect(() => {
+    const refresh = () => setToday(new Date())
+    const resetAt = addDays(startOfDay(today), 1).getTime()
+    const timer = setTimeout(refresh, Math.max(0, resetAt - Date.now()))
+    window.addEventListener('focus', refresh)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [today])
 
   const flashSaving = useCallback(() => {
     setSaveStatus('saving')
@@ -67,6 +90,10 @@ export function DataProvider({ children }) {
         const ex = await getAll(STORES.expenses)
         const act = await getAll(STORES.activity)
         const profile = await loadClubProfile()
+        const attendance = await getAll(STORES.attendance)
+        const settings = await loadFineSettings()
+        const db = await getDB()
+        const semesterSettings = await db.get(STORES.meta, 'semesterOverrides')
 
         if (m.length === 0 && mo.length === 0) {
           m = buildSeedMembers()
@@ -90,10 +117,13 @@ export function DataProvider({ children }) {
         }
 
         if (cancelled) return
+        setSemesterOverrides(semesterSettings?.value ?? {})
         setClubProfile(profile)
         setMembers(m)
         setMonths(mo)
         setPayments(pay)
+        setAttendanceRecords(attendance)
+        setFineSettings(settings)
         setFines(fi)
         setExpenses(ex)
         setActivity(act.sort((a, b) => b.at - a.at))
@@ -111,12 +141,12 @@ export function DataProvider({ children }) {
   // ---------- Members ----------
   const addMember = useCallback(async (data) => {
     flashSaving()
-    const member = await createMember(data)
+    const member = await createMember(data, schedule.current.id)
     setMembers((list) => [...list, member])
     logActivity(`Added member ${member.name}`)
     pushToast(`${member.name} added`)
     return member
-  }, [flashSaving, logActivity, pushToast])
+  }, [flashSaving, logActivity, pushToast, schedule.current.id])
 
   const updateMember = useCallback(async (id, patch) => {
     flashSaving()
@@ -124,6 +154,20 @@ export function DataProvider({ children }) {
     setMembers((list) => list.map((member) => member.id === id ? updated : member))
     logActivity(`Updated member details`)
   }, [flashSaving, logActivity])
+
+  const updateSemesterReset = useCallback(async (date, semesterId) => {
+    const db = await getDB()
+    const tx = db.transaction(STORES.meta, 'readwrite')
+    const previous = await tx.store.get('semesterOverrides')
+    const value = previous?.value ?? {}
+    const nextSchedule = semesterSchedule(new Date(), value)
+    if (semesterId !== nextSchedule.next.id || date < nextSchedule.earliest || date > nextSchedule.latest) {
+      throw new Error('설정 가능한 날짜를 선택해 주세요.')
+    }
+    const updated = { ...value, [nextSchedule.next.id]: date }
+    await Promise.all([tx.store.put({ key: 'semesterOverrides', value: updated }), tx.done])
+    setSemesterOverrides(updated)
+  }, [])
 
   const setSemesterDues = useCallback(async (id, semesterId, status) => {
     const updated = await saveSemesterDues(id, semesterId, status)
@@ -133,20 +177,13 @@ export function DataProvider({ children }) {
   const deleteMember = useCallback(async (id) => {
     flashSaving()
     const target = members.find((m) => m.id === id)
-    // Keep the member's own payments/fines so "Undo" can bring everything back together.
-    const relatedPayments = await getByIndex(STORES.payments, 'byMember', id)
-    const relatedFines = await getByIndex(STORES.fines, 'byMember', id)
-    setLastDeleted({ type: 'member', data: target, relatedPayments, relatedFines })
-
-    await remove(STORES.members, id)
-    for (const p of relatedPayments) await remove(STORES.payments, p.id)
-    for (const f of relatedFines) await remove(STORES.fines, f.id)
-
+    const preservedRecords = await preserveAttendanceAndDeleteMember(id)
+    setAttendanceRecords(preservedRecords)
     setMembers((m) => m.filter((x) => x.id !== id))
     setPayments((p) => p.filter((x) => x.memberId !== id))
     setFines((f) => f.filter((x) => x.memberId !== id))
     logActivity(`Deleted member ${target?.name || ''}`)
-    pushToast(`${target?.name || 'Member'} deleted`, 'danger')
+    pushToast(`${target?.name || '멤버'} 제명을 완료했습니다.`, 'danger')
   }, [members, flashSaving, logActivity, pushToast])
 
   // ---------- Last month carry-over ----------
@@ -188,45 +225,57 @@ export function DataProvider({ children }) {
     logActivity(`Recorded last month's pending amount for ${member?.name || 'a member'}`)
   }, [members, flashSaving, logActivity])
 
+  const applyFineChanges = useCallback((changes) => {
+    if (!changes.length) return
+    const changedIds = new Set(changes.map(({ id }) => id))
+    setFines((current) => [...current.filter(({ id }) => !changedIds.has(id)), ...changes.flatMap(({ fine }) => fine ? [fine] : [])])
+  }, [])
+
+  const recordAttendance = useCallback(async (date, entries, existing) => {
+    const { record, changes } = await saveAttendance(date, entries, existing)
+    setAttendanceRecords((current) => [...current.filter((item) => item.date !== date), record])
+    applyFineChanges(changes)
+    return record
+  }, [applyFineChanges])
+
+  const removeAttendance = useCallback(async (date) => {
+    const changes = await deleteAttendance(date)
+    setAttendanceRecords((current) => current.filter((item) => item.date !== date))
+    applyFineChanges(changes)
+  }, [applyFineChanges])
+
+  const updateFineSettings = useCallback(async (settings) => {
+    await saveFineSettings(settings)
+    setFineSettings(settings)
+  }, [])
+
   // ---------- Fines ----------
-  const addFine = useCallback(async (data) => {
-    flashSaving()
-    const fine = {
-      id: uid('fine'),
-      memberId: data.memberId,
-      reason: data.reason,
-      amount: Number(data.amount) || 0,
-      date: data.date || new Date().toISOString().slice(0, 10),
-      status: data.status || 'unpaid',
-      datePaid: data.status === 'paid' ? (data.datePaid || new Date().toISOString().slice(0, 10)) : '',
-      notes: data.notes || '',
-      createdAt: Date.now(),
-    }
-    await put(STORES.fines, fine)
-    setFines((f) => [...f, fine])
-    const member = members.find((m) => m.id === data.memberId)
-    logActivity(`Fine of ${fine.amount} added for ${member?.name || 'member'}`)
-    pushToast('Fine added')
-    return fine
-  }, [members, flashSaving, logActivity, pushToast])
+  const saveFines = useCallback(async (data, existingIds = []) => {
+    const records = await saveFineBatch(data, existingIds)
+    const replaced = new Set(existingIds)
+    setFines((current) => [...current.filter(({ id }) => !replaced.has(id)), ...records])
+    if (!existingIds.length) logActivity(`벌금 등록 · ${data.reason.trim()} · ${records.length}명`)
+    pushToast(existingIds.length ? '벌금을 수정했습니다.' : '벌금을 추가했습니다.')
+  }, [logActivity, pushToast])
 
   const updateFine = useCallback(async (id, patch) => {
     flashSaving()
-    setFines((list) => {
-      const updated = list.map((f) => (f.id === id ? { ...f, ...patch } : f))
-      put(STORES.fines, updated.find((f) => f.id === id))
-      return updated
-    })
+    const db = await getDB()
+    const tx = db.transaction(STORES.fines, 'readwrite')
+    const fine = await tx.store.get(id)
+    if (!fine) return
+    const changes = fine.source === 'attendance' ? { status: patch.status ?? fine.status, datePaid: patch.datePaid ?? fine.datePaid } : patch
+    const updated = { ...fine, ...changes }
+    await Promise.all([tx.store.put(updated), tx.done])
+    setFines((list) => list.map((entry) => entry.id === id ? updated : entry))
   }, [flashSaving])
 
-  const deleteFine = useCallback(async (id) => {
-    flashSaving()
-    const target = fines.find((f) => f.id === id)
-    setLastDeleted({ type: 'fine', data: target })
-    await remove(STORES.fines, id)
-    setFines((f) => f.filter((x) => x.id !== id))
-    pushToast('Fine deleted', 'danger')
-  }, [fines, flashSaving, pushToast])
+  const deleteFines = useCallback(async (ids) => {
+    await deleteFineBatch(ids)
+    const removed = new Set(ids)
+    setFines((current) => current.filter(({ id }) => !removed.has(id)))
+    pushToast('벌금 기록을 삭제했습니다.', 'danger')
+  }, [pushToast])
 
   // ---------- Expenses ----------
   const addExpense = useCallback(async (data) => {
@@ -272,28 +321,13 @@ export function DataProvider({ children }) {
     flashSaving()
     const { type, data } = lastDeleted
     if (!data) return
-    if (type === 'member') {
-      await put(STORES.members, data)
-      setMembers((m) => [...m, data])
-      const { relatedPayments, relatedFines } = lastDeleted
-      if (relatedPayments?.length) {
-        for (const p of relatedPayments) await put(STORES.payments, p)
-        setPayments((list) => [...list, ...relatedPayments])
-      }
-      if (relatedFines?.length) {
-        for (const f of relatedFines) await put(STORES.fines, f)
-        setFines((list) => [...list, ...relatedFines])
-      }
-    }
-    if (type === 'fine') { await put(STORES.fines, data); setFines((f) => [...f, data]) }
     if (type === 'expense') { await put(STORES.expenses, data); setExpenses((e) => [...e, data]) }
     setLastDeleted(null)
     pushToast('Restored')
   }, [lastDeleted, flashSaving, pushToast])
 
   const updateClubProfile = useCallback(async (profile) => {
-    await saveClubProfile(profile)
-    setClubProfile(profile)
+    setClubProfile(await saveClubProfile(profile))
     pushToast('동아리 홍보 정보를 저장했습니다.')
   }, [pushToast])
 
@@ -310,6 +344,10 @@ export function DataProvider({ children }) {
     const fi = await getAll(STORES.fines)
     const ex = await getAll(STORES.expenses)
     setClubProfile(await loadClubProfile())
+    const db = await getDB()
+    setSemesterOverrides((await db.get(STORES.meta, 'semesterOverrides'))?.value ?? {})
+    setAttendanceRecords(await getAll(STORES.attendance))
+    setFineSettings(await loadFineSettings())
     setMembers(m); setMonths(mo); setPayments(pay); setFines(fi); setExpenses(ex)
     pushToast('Backup restored')
   }, [pushToast])
@@ -317,14 +355,14 @@ export function DataProvider({ children }) {
   const value = useMemo(() => ({
     loading, loadError, members, months, payments, fines, expenses, activity, clubProfile, updateClubProfile,
     saveStatus, toasts, lastDeleted,
-    addMember, updateMember, deleteMember, setSemesterDues,
+    addMember, updateMember, deleteMember, setSemesterDues, schedule, updateSemesterReset,
     setCarriedForward, setPendingFromLastMonth,
-    addFine, updateFine, deleteFine,
+    saveFines, updateFine, deleteFines, attendanceRecords, recordAttendance, removeAttendance, fineSettings, updateFineSettings,
     addExpense, updateExpense, deleteExpense,
     undoLastDelete, exportBackup, importBackup, pushToast,
   }), [loading, loadError, members, months, payments, fines, expenses, activity, clubProfile, updateClubProfile, saveStatus, toasts, lastDeleted,
-    addMember, updateMember, deleteMember, setSemesterDues, setCarriedForward, setPendingFromLastMonth,
-    addFine, updateFine, deleteFine,
+    addMember, updateMember, deleteMember, setSemesterDues, schedule, updateSemesterReset, setCarriedForward, setPendingFromLastMonth,
+    saveFines, updateFine, deleteFines, attendanceRecords, recordAttendance, removeAttendance, fineSettings, updateFineSettings,
     addExpense, updateExpense, deleteExpense, undoLastDelete, exportBackup, importBackup, pushToast])
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>

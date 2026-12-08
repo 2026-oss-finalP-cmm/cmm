@@ -13,13 +13,9 @@ import ClubSchedule from './pages/ClubSchedule'
 import Fines from './pages/Fines'
 import ClubBoard from './features/board/ClubBoard'
 import { loadBoardSession, usesBoardApi } from './features/board/boardRepository'
-import Reports from './pages/Reports'
-import LastMonthBalance from './pages/LastMonthBalance'
-import Statistics from './pages/Statistics'
 import Settings from './pages/Settings'
-import BackupRestore from './pages/BackupRestore'
-import Help from './pages/Help'
 import ClubPromotion from './pages/ClubPromotion'
+import AttendanceLog from './pages/AttendanceLog'
 
 function AppRoutes({ session }) {
   const { loading, loadError, members } = useData()
@@ -82,15 +78,11 @@ function AppRoutes({ session }) {
         <Route path="/members/:id" element={<MemberProfile />} />
         <Route path="/payments" element={<SemesterDues />} />
         <Route path="/fines" element={<Fines />} />
+        <Route path="/attendance" element={<AttendanceLog />} />
         <Route path="/promotion" element={<ClubPromotion />} />
         <Route path="/board" element={<ClubBoard author={author} />} />
         <Route path="/expenses" element={<Navigate to="/board" replace />} />
-        <Route path="/reports" element={<Reports />} />
-        <Route path="/last-month-balance" element={<LastMonthBalance />} />
-        <Route path="/statistics" element={<Statistics />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="/backup" element={<BackupRestore />} />
-        <Route path="/help" element={<Help />} />
       </Route>
     </Routes>
   )

@@ -28,3 +28,8 @@ export function formatDateTime(d) {
 export function uid(prefix = 'id') {
   return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8)
 }
+export function formatPhoneNumber(value = '') {
+  const text = value.trim()
+  const digits = text.replace(/[\s-]/g, '')
+  return /^\d{11}$/.test(digits) ? digits.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : text
+}

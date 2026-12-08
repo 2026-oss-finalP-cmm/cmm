@@ -1,15 +1,25 @@
-import { getDB, put, STORES } from '../../db/db'
+import { getDB, STORES } from '../../db/db'
 
 const profileKey = 'clubProfile'
+
+function withClubDefaults(profile) {
+  const name = profile?.name || 'HAC'
+  return { ...profile, name, division: profile?.division || (name === 'HAC' ? '전시분과' : '') }
+}
 
 export async function loadClubProfile() {
   const db = await getDB()
   const entry = await db.get(STORES.meta, profileKey)
-  return entry?.value ?? {}
+  return withClubDefaults(entry?.value)
 }
 
-export function saveClubProfile(profile) {
-  return put(STORES.meta, { key: profileKey, value: profile })
+export async function saveClubProfile(profile) {
+  const db = await getDB()
+  const tx = db.transaction(STORES.meta, 'readwrite')
+  const previous = await tx.store.get(profileKey)
+  const value = withClubDefaults({ ...previous?.value, ...profile, name: previous?.value?.name })
+  await Promise.all([tx.store.put({ key: profileKey, value }), tx.done])
+  return value
 }
 
 export function websiteUrl(value) {

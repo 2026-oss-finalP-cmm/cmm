@@ -1,24 +1,47 @@
 import { useRef, useState } from 'react'
-import { ExternalLink, Image, Pencil } from 'lucide-react'
+import { isValid, parseISO } from 'date-fns'
+import { ExternalLink, Image, Pencil, Trash2 } from 'lucide-react'
 import { useData } from '../context/DataContext'
 import { profilePhoto, websiteUrl } from '../features/promotion/clubProfile'
 
-const fields = [
-  { name: 'name', label: '동아리 이름', maxLength: 60 },
-  { name: 'tagline', label: '한 줄 홍보 문구', maxLength: 160 },
-  { name: 'description', label: '동아리 소개', maxLength: 5000, multiline: true },
-  { name: 'joinUrl', label: '가입 신청 URL' },
-  { name: 'snsLabel', label: '추가적인 동아리 웹페이지 이름', placeholder: '인스타그램', maxLength: 80 },
-  { name: 'snsUrl', label: 'URL' },
+const divisions = ['공연분과', '전시분과', '종교분과', '체육분과', '학술분과', '봉사분과', '전산분과']
+
+const sections = [
+  {
+    fields: [
+      { name: 'name', label: '동아리 이름', readOnly: true },
+      { name: 'roomLocation', label: '동아리실 위치', maxLength: 160 },
+      { name: 'division', label: '분과', options: divisions },
+      { name: 'tagline', label: '한 줄 홍보 문구', maxLength: 160 },
+      { name: 'description', label: '동아리 소개', maxLength: 5000, multiline: true },
+    ],
+  },
+  {
+    title: '동아리 모집예정',
+    fields: [
+      { name: 'joinUrl', label: '가입 신청 URL', type: 'url' },
+      { name: 'recruitmentStart', label: '모집 시작일', type: 'date' },
+      { name: 'recruitmentEnd', label: '모집 마감일', type: 'date' },
+    ],
+  },
+  {
+    fields: [
+      { name: 'snsLabel', label: '추가적인 동아리 웹페이지 이름', placeholder: '인스타그램', maxLength: 80 },
+      { name: 'snsUrl', label: 'URL', type: 'url' },
+    ],
+  },
 ]
+
+const editableFields = sections.flatMap(({ fields }) => fields).filter(({ readOnly }) => !readOnly)
+const recruitmentWarnings = {
+  recruitmentStart: '주의: 모집 시작일은 마감일보다 늦을 수 없습니다.',
+  recruitmentEnd: '주의: 모집 마감일은 시작일보다 빠를 수 없습니다.',
+}
+const dateFormatter = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long' })
 
 export default function ClubPromotion() {
   const { clubProfile, updateClubProfile } = useData()
   const [editing, setEditing] = useState(false)
-  const joinUrl = websiteUrl(clubProfile.joinUrl)
-  const snsUrl = websiteUrl(clubProfile.snsUrl)
-  const photo = profilePhoto(clubProfile.photo)
-  const name = clubProfile.name || 'HAC'
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -26,7 +49,7 @@ export default function ClubPromotion() {
         <h2 className="font-display text-2xl font-extrabold">동아리 홍보</h2>
         {!editing && (
           <button type="button" className="btn-secondary flex items-center gap-2 px-4" onClick={() => setEditing(true)}>
-            <Pencil size={16} /> 홍보 정보 수정
+            <Pencil size={16} aria-hidden="true" /> 편집
           </button>
         )}
       </div>
@@ -34,29 +57,47 @@ export default function ClubPromotion() {
         <PromotionForm profile={clubProfile} onSave={updateClubProfile} onClose={() => setEditing(false)} />
       ) : (
         <article className="card space-y-5">
-          <div className="flex items-center gap-4">
-            <ClubPhoto photo={photo} />
-            <div className="min-w-0 break-words">
-              <h3 className="font-display text-xl font-bold">{name}</h3>
-              {clubProfile.tagline && <p className="mt-1 text-sm">{clubProfile.tagline}</p>}
-            </div>
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">동아리 이미지</h3>
+            <ClubPhoto photo={profilePhoto(clubProfile.photo)} />
           </div>
-          {clubProfile.description && (
-            <div className="space-y-2">
-              <h4 className="font-semibold">동아리 소개</h4>
-              <p className="whitespace-pre-wrap break-words text-sm">{clubProfile.description}</p>
+          {sections.map(({ title, fields }) => (
+            <div key={fields[0].name} className="space-y-3 border-t border-cloud-200 pt-4 dark:border-white/10">
+              {title && <h3 className="font-display font-bold">{title}</h3>}
+              <dl className="space-y-3">
+                {fields.map((field) => (
+                  <div key={field.name} className="space-y-1">
+                    <dt className="text-sm font-semibold">{field.label}</dt>
+                    <dd className="whitespace-pre-wrap break-words text-sm">
+                      <ProfileValue field={field} profile={clubProfile} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-          )}
-          {(joinUrl || snsUrl) && (
-            <div className="flex flex-wrap gap-3">
-              {joinUrl && <PromotionLink url={joinUrl}>가입 신청</PromotionLink>}
-              {snsUrl && <PromotionLink url={snsUrl}>{clubProfile.snsLabel || '동아리 홈페이지'}</PromotionLink>}
-            </div>
-          )}
+          ))}
         </article>
       )}
     </div>
   )
+}
+
+function ProfileValue({ field, profile }) {
+  const value = profile[field.name]
+  if (field.name === 'name') return value || 'HAC'
+  if (field.type === 'url') {
+    const url = websiteUrl(value)
+    if (url) {
+      const label = field.name === 'joinUrl' ? '가입 신청' : profile.snsLabel || '동아리 홈페이지'
+      return <PromotionLink url={url}>{label}</PromotionLink>
+    }
+  } else if (field.type === 'date' && value) {
+    const date = parseISO(value)
+    if (isValid(date)) return <time dateTime={value}>{dateFormatter.format(date)}</time>
+  } else if (value) {
+    return value
+  }
+  return <span className="text-ink-400">미등록</span>
 }
 
 function ClubPhoto({ photo }) {
@@ -81,6 +122,8 @@ function PromotionForm({ profile, onSave, onClose }) {
   const [reading, setReading] = useState(false)
   const [error, setError] = useState('')
   const pending = useRef(false)
+  const invalidPeriod = Boolean(draft.recruitmentStart && draft.recruitmentEnd
+    && parseISO(draft.recruitmentStart) > parseISO(draft.recruitmentEnd))
 
   function update(name, value) {
     setDraft((current) => ({ ...current, [name]: value }))
@@ -110,8 +153,8 @@ function PromotionForm({ profile, onSave, onClose }) {
 
   async function save(event) {
     event.preventDefault()
-    if (reading || pending.current) return
-    const updated = Object.fromEntries(fields.map(({ name }) => [name, (draft[name] ?? '').trim()]))
+    if (reading || pending.current || invalidPeriod) return
+    const updated = Object.fromEntries(editableFields.map(({ name }) => [name, (draft[name] ?? '').trim()]))
     for (const name of ['joinUrl', 'snsUrl']) {
       if (updated[name] && !websiteUrl(updated[name])) {
         setError('가입 신청 URL과 추가 URL에는 http:// 또는 https://로 시작하는 주소를 입력해 주세요.')
@@ -149,30 +192,58 @@ function PromotionForm({ profile, onSave, onClose }) {
             )}
           </div>
         </div>
-        {fields.map(({ name, label, maxLength, multiline, placeholder }) => {
-          const Input = multiline ? 'textarea' : 'input'
-          const isUrl = name.endsWith('Url')
-          return (
-            <div key={name} className="flex items-end gap-2">
-              <label className="min-w-0 flex-1 space-y-1 text-sm font-semibold">
-                <span>{label}</span>
-                <Input className="input font-normal" maxLength={maxLength ?? 2048} value={draft[name] ?? ''}
-                  onChange={(event) => update(name, event.target.value)}
-                  placeholder={placeholder ?? (isUrl ? 'https://' : undefined)}
-                  {...(multiline ? { rows: 5 } : { type: isUrl ? 'url' : 'text' })} />
-              </label>
-              {draft[name] && (
-                <button type="button" aria-label={`${label} 삭제`} className="btn-secondary shrink-0 px-4" onClick={() => update(name, '')}>삭제</button>
-              )}
-            </div>
-          )
-        })}
+        {sections.map(({ title, fields }) => (
+          <fieldset key={fields[0].name} className="space-y-3 border-t border-cloud-200 pt-4 dark:border-white/10">
+            {title && <legend className="pr-2 font-display font-bold">{title}</legend>}
+            {fields.map((field) => (
+              <PromotionField key={field.name} field={field} value={draft[field.name]} onChange={update}
+                warning={invalidPeriod ? recruitmentWarnings[field.name] : undefined} />
+            ))}
+          </fieldset>
+        ))}
       </fieldset>
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-secondary min-w-24 px-4" onClick={onClose} disabled={saving}>취소</button>
-        <button type="submit" className="btn-primary min-w-24 px-4" disabled={saving || reading}>{saving ? '저장 중…' : '저장'}</button>
+        <button type="submit" className="btn-primary min-w-24 px-4" disabled={saving || reading || invalidPeriod}>{saving ? '저장 중…' : '저장'}</button>
       </div>
     </form>
+  )
+}
+
+
+function PromotionField({ field, value = '', onChange, warning }) {
+  const { name, label, maxLength, multiline, placeholder, options, readOnly, type = 'text' } = field
+  const Input = multiline ? 'textarea' : 'input'
+
+  return (
+    <div>
+      <div className="flex items-end gap-2">
+        <label className="min-w-0 flex-1 space-y-1 text-sm font-semibold">
+          <span>{label}</span>
+          {options ? (
+            <select className="input font-normal" value={value} onChange={(event) => onChange(name, event.target.value)}>
+              <option value="">분과 선택</option>
+              {options.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+          ) : (
+            <Input className="input font-normal" maxLength={maxLength ?? 2048}
+              value={readOnly ? value || 'HAC' : value}
+              readOnly={readOnly}
+              aria-invalid={warning ? true : undefined}
+              aria-describedby={warning ? `${name}-warning` : undefined}
+              onChange={readOnly ? undefined : (event) => onChange(name, event.target.value)}
+              placeholder={placeholder ?? (type === 'url' ? 'https://' : undefined)}
+              {...(multiline ? { rows: 5 } : { type })} />
+          )}
+        </label>
+        {value && !readOnly && !options && (
+          <button type="button" aria-label={`${label} 삭제`} className="btn-secondary shrink-0 px-4" onClick={() => onChange(name, '')}>
+            <Trash2 size={18} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {warning && <p id={`${name}-warning`} role="alert" className="mt-1 text-sm text-rose-600 dark:text-rose-400">{warning}</p>}
+    </div>
   )
 }
