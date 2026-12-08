@@ -1,9 +1,9 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, Link } from 'react-router-dom'
 import { LayoutDashboard, Users, CalendarDays, Wallet, Receipt, FileBarChart, PieChart, Settings, DatabaseBackup, HelpCircle, X, PiggyBank } from 'lucide-react'
 import { motion } from 'framer-motion'
 
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/months', label: 'Monthly Records', icon: CalendarDays },
   { to: '/members', label: 'Members', icon: Users },
   { to: '/payments', label: 'Monthly Payments', icon: Wallet },
@@ -19,7 +19,7 @@ const NAV = [
 
 function Brand() {
   return (
-    <div className="flex items-center gap-3 px-5 py-5">
+    <Link to="/" title="전체 동아리 목록으로" className="flex items-center gap-3 px-5 py-5">
       <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 grid place-items-center shadow-lg shadow-blue-600/20">
         <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none">
           <circle cx="12" cy="7" r="5" fill="white" fillOpacity="0.95" />
@@ -30,7 +30,7 @@ function Brand() {
         <p className="font-display font-extrabold leading-tight text-[15px] text-ink-900 dark:text-white">Makki Town</p>
         <p className="text-xs text-ink-400 -mt-0.5">Badminton Club</p>
       </div>
-    </div>
+    </Link>
   )
 }
 

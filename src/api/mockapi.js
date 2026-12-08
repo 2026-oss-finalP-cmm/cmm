@@ -1,0 +1,208 @@
+// 동아리 플랫폼 데이터 함수 모음 (clubs · posts · users)
+//
+// - .env.local 에 VITE_API_BASE=https://xxxx.mockapi.io/api/v1 을 넣으면 MockAPI(REST API)를 씁니다.
+// - 주소가 없으면 "샘플 모드": 같은 함수가 브라우저 localStorage 에 저장해서 똑같이 동작합니다.
+//   (그래서 MockAPI 를 만들기 전에도 로그인·수정·소식 등록을 시연할 수 있습니다.)
+//
+// 화면 코드는 이 파일의 함수만 부르고, 데이터가 어디 있는지는 신경 쓰지 않습니다.
+import { SAMPLE_CLUBS } from '../data/sampleClubs'
+import { SAMPLE_USERS } from '../data/sampleUsers'
+
+const BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '')
+export const isUsingSample = !BASE
+
+// ---------------------------------------------------------------------------
+// 1) MockAPI 요청 (fetch)
+// ---------------------------------------------------------------------------
+async function request(path, options = {}) {
+  const res = await fetch(BASE + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  })
+  // MockAPI 는 검색 결과가 없을 때 404 + "Not found" 를 돌려줍니다 → 빈 배열로 처리
+  if (res.status === 404 && (!options.method || options.method === 'GET') && path.includes('?')) return []
+  if (!res.ok) throw new Error(`요청 실패 (${res.status})`)
+  return res.json()
+}
+
+// ---------------------------------------------------------------------------
+// 2) 샘플 모드: localStorage 에 { clubs, posts, users } 를 저장
+// ---------------------------------------------------------------------------
+const STORAGE_KEY = 'club-platform-sample-v6' // 샘플 구조가 바뀌면 숫자를 올려 새로 만듭니다
+
+function buildSampleData() {
+  const clubs = SAMPLE_CLUBS.map(({ posts: _posts, ...club }) => club)
+  let n = 1
+  const posts = SAMPLE_CLUBS.flatMap((club) =>
+    (club.posts || []).map((p) => ({
+      id: String(n++),
+      clubId: club.id,
+      title: p.title,
+      content: p.content || '',
+      date: p.date,
+    }))
+  )
+  return { clubs, posts, users: SAMPLE_USERS }
+}
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    if (saved && saved.clubs && saved.posts && saved.users) return saved
+  } catch {
+    // 저장된 값이 깨졌으면 새로 만듭니다
+  }
+  const fresh = buildSampleData()
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh))
+  return fresh
+}
+
+function save(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+}
+
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+// 실제 서버처럼 아주 짧게 기다렸다가 결과를 줍니다 (로딩 화면 확인용)
+const wait = (v) => new Promise((resolve) => setTimeout(() => resolve(structuredClone(v)), 150))
+
+// 샘플 데이터를 처음 상태로 되돌립니다 (시연 전에 사용)
+export function resetSampleData() {
+  localStorage.removeItem(STORAGE_KEY)
+  load()
+}
+
+// ---------------------------------------------------------------------------
+// 3) 화면에서 쓰는 함수
+// ---------------------------------------------------------------------------
+
+// ----- clubs -----
+export async function getClubs() {
+  if (isUsingSample) return wait(load().clubs)
+  return request('/clubs')
+}
+
+export async function getClub(id) {
+  if (isUsingSample) {
+    const club = load().clubs.find((c) => c.id === String(id))
+    if (!club) throw new Error('동아리를 찾을 수 없습니다')
+    return wait(club)
+  }
+  return request(`/clubs/${id}`)
+}
+
+export async function updateClub(id, data) {
+  if (isUsingSample) {
+    const db = load()
+    const idx = db.clubs.findIndex((c) => c.id === String(id))
+    if (idx < 0) throw new Error('동아리를 찾을 수 없습니다')
+    db.clubs[idx] = { ...db.clubs[idx], ...data, id: String(id) }
+    save(db)
+    return wait(db.clubs[idx])
+  }
+  return request(`/clubs/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+}
+
+// ----- posts (활동 소식) -----
+// clubId 를 주면 그 동아리 소식만, 안 주면 전체. 항상 최신순으로 돌려줍니다.
+const byDateDesc = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)
+
+export async function getPosts(clubId) {
+  let list
+  if (isUsingSample) {
+    list = load().posts.filter((p) => !clubId || p.clubId === String(clubId))
+    list = await wait(list)
+  } else {
+    list = await request(clubId ? `/posts?clubId=${clubId}` : '/posts')
+    // MockAPI 검색은 "포함" 검색이라 1 로 찾으면 11 도 나와서 한 번 더 거릅니다
+    if (clubId) list = list.filter((p) => String(p.clubId) === String(clubId))
+  }
+  return [...list].sort(byDateDesc)
+}
+
+export async function createPost(data) {
+  const post = { clubId: String(data.clubId), title: data.title, content: data.content || '', date: data.date }
+  if (isUsingSample) {
+    const db = load()
+    const created = { ...post, id: newId() }
+    db.posts.push(created)
+    save(db)
+    return wait(created)
+  }
+  return request('/posts', { method: 'POST', body: JSON.stringify(post) })
+}
+
+export async function updatePost(id, data) {
+  if (isUsingSample) {
+    const db = load()
+    const idx = db.posts.findIndex((p) => p.id === String(id))
+    if (idx < 0) throw new Error('소식을 찾을 수 없습니다')
+    db.posts[idx] = { ...db.posts[idx], ...data, id: String(id) }
+    save(db)
+    return wait(db.posts[idx])
+  }
+  return request(`/posts/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+}
+
+export async function deletePost(id) {
+  if (isUsingSample) {
+    const db = load()
+    db.posts = db.posts.filter((p) => p.id !== String(id))
+    save(db)
+    return wait({ id })
+  }
+  return request(`/posts/${id}`, { method: 'DELETE' })
+}
+
+// ----- users (학생·회장 계정) -----
+export async function getUsers() {
+  if (isUsingSample) return wait(load().users)
+  return request('/users')
+}
+
+export async function getUser(id) {
+  if (isUsingSample) {
+    const user = load().users.find((u) => u.id === String(id))
+    if (!user) throw new Error('사용자를 찾을 수 없습니다')
+    return wait(user)
+  }
+  return request(`/users/${id}`)
+}
+
+export async function updateUser(id, data) {
+  if (isUsingSample) {
+    const db = load()
+    const idx = db.users.findIndex((u) => u.id === String(id))
+    if (idx < 0) throw new Error('사용자를 찾을 수 없습니다')
+    db.users[idx] = { ...db.users[idx], ...data, id: String(id) }
+    save(db)
+    return wait(db.users[idx])
+  }
+  return request(`/users/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+}
+
+// 회원가입: 학번이 겹치지 않으면 학생 계정을 만듭니다.
+export async function createUser({ studentId, name, password }) {
+  const users = await getUsers()
+  if (users.some((u) => String(u.studentId) === String(studentId))) {
+    throw new Error('이미 가입된 학번입니다')
+  }
+  const user = { studentId: String(studentId), name, password, role: 'student', clubIds: [] }
+  if (isUsingSample) {
+    const db = load()
+    const created = { ...user, id: newId() }
+    db.users.push(created)
+    save(db)
+    return wait(created)
+  }
+  return request('/users', { method: 'POST', body: JSON.stringify(user) })
+}
+
+// 시연용 간단 로그인: 학번·비밀번호가 같은 계정을 찾습니다. (진짜 인증 아님)
+export async function login(studentId, password) {
+  const users = await getUsers()
+  const user = users.find((u) => String(u.studentId) === String(studentId).trim())
+  if (!user) throw new Error('가입되지 않은 학번입니다. 회원가입을 먼저 해 주세요')
+  if (String(user.password) !== String(password)) throw new Error('비밀번호가 맞지 않습니다')
+  const { password: _pw, ...safeUser } = user
+  return { ...safeUser, clubIds: (safeUser.clubIds || []).map(String) }
+}

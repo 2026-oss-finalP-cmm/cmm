@@ -8,8 +8,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
 
   /* Dark mode */
   --color-navy-950: #0b1220;
@@ -40,6 +40,17 @@
   --color-ink-700: #33405e;
   --color-ink-600: #475467;
   --color-ink-400: #8892a6;
+
+  /* 학생 화면(동아리 플랫폼)용 한동대학교 UI 색 (Pantone 653C / 281C / 872C / Cool Gray 2C / Black 3C) */
+  --color-hgu-blue: #00599f;
+  --color-hgu-blue-dark: #004a85;
+  --color-hgu-navy: #002a6e;
+  --color-hgu-gold: #a88b4c;
+  --color-hgu-gray: #d6d3d0;
+  --color-hgu-black: #231815;
+  /* 분과가 7개라 파랑을 밝게 한 색과 녹색을 보조로 추가 */
+  --color-hgu-sky: #4a90c8;
+  --color-hgu-green: #3d7a5f;
 }
 
 * { -webkit-tap-highlight-color: transparent; }
