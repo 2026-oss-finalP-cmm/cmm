@@ -1,9 +1,9 @@
 export function canWritePost(actor) {
-  return actor.role === 'member'
+  return actor?.role === 'member' || actor?.role === 'president'
 }
 
 export function canEditPost(actor, post) {
-  return canWritePost(actor) && post.authorId === actor.id
+  return actor?.role === 'member' && post.authorId === actor.id
 }
 
 export function canDeleteEntry(actor, entry) {

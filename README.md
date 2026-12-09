@@ -277,7 +277,7 @@ FAST NUCES
 | `PATCH /posts/:postId/comments/:commentId` | `{ body }` | 댓글 목록이 반영된 게시글 |
 | `DELETE /posts/:postId/comments/:commentId` | | 댓글 목록이 반영된 게시글 |
 
-게시글은 `id`, `authorId`, `authorName`, `body`, `createdAt`, `comments`와 수정 시 `updatedAt`을 사용합니다. 댓글은 `id`, `authorId`, `authorName`, `body`, `createdAt`과 수정 시 `updatedAt`을 사용합니다. 타임스탬프 단위는 밀리초입니다. 서버는 세션에서 작성자(플랫폼 계정 ID)와 대상 동아리에서의 역할을 결정해야 합니다. 일반 부원은 본인 게시글과 댓글만 수정·삭제할 수 있고, 회장은 모든 게시글과 댓글을 삭제할 수 있습니다. 회장에게 게시글 작성·수정 권한은 없으며 본인 댓글은 작성·수정할 수 있습니다. 기존 IndexedDB 데이터는 로컬에 남으며 API 모드에서는 서버 데이터를 표시합니다.
+게시글은 `id`, `authorId`, `authorName`, `body`, `createdAt`, `comments`와 수정 시 `updatedAt`을 사용합니다. 댓글은 `id`, `authorId`, `authorName`, `body`, `createdAt`과 수정 시 `updatedAt`을 사용합니다. 타임스탬프 단위는 밀리초입니다. 서버는 세션에서 작성자(플랫폼 계정 ID)와 대상 동아리에서의 역할을 결정해야 합니다. 일반 부원은 본인 게시글과 댓글만 수정·삭제할 수 있고, 회장은 모든 게시글과 댓글을 삭제할 수 있습니다. 회장도 새 게시글을 작성할 수 있습니다. 기존 게시글은 삭제할 수 있으며 본인 댓글은 작성·수정할 수 있습니다. 기존 IndexedDB 데이터는 로컬에 남으며 API 모드에서는 서버 데이터를 표시합니다.
 
 ### 동아리 일정 API 연결
 
