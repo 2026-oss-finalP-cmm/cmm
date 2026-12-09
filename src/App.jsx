@@ -12,6 +12,7 @@ import ClubBoard from './features/board/ClubBoard'
 import Settings from './pages/Settings'
 import ClubPromotion from './pages/ClubPromotion'
 import AttendanceLog from './pages/AttendanceLog'
+import ClubNews from './pages/ClubNews'
 // 학생 화면 (A 담당: 전체 동아리, 동아리 페이지, 로그인/회원가입, 동아리 안내, 내 동아리)
 import PlatformLayout from './components/PlatformLayout'
 import Home from './pages/Home'
@@ -66,6 +67,8 @@ export default function App() {
                   <Route path="payments" element={<SemesterDues />} />
                   <Route path="fines" element={<Fines />} />
                   <Route path="attendance" element={<AttendanceLog />} />
+                  {/* 활동 소식: 학생 화면 동아리 페이지에 나오는 소식을 회장이 관리 */}
+                  <Route path="news" element={<ClubNews />} />
                 </Route>
               </Route>
               {legacyManagementPaths.map((path) => (

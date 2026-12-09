@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Users, CalendarDays, Wallet, Receipt, Settings, X, MapPin, UserCheck, Megaphone, MessageSquare } from 'lucide-react'
+import { LayoutDashboard, Users, CalendarDays, Wallet, Receipt, Settings, X, MapPin, UserCheck, Megaphone, MessageSquare, Newspaper } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useData } from '../context/DataContext'
 import { profilePhoto } from '../features/promotion/clubProfile'
@@ -16,6 +16,7 @@ const NAV = [
   { to: 'payments', label: '회비제출내역', icon: Wallet },
   { to: 'fines', label: '벌금관리', icon: Receipt },
   { to: 'promotion', label: '동아리 홍보', icon: Megaphone },
+  { to: 'news', label: '활동 소식', icon: Newspaper },
   { to: 'settings', label: '설정', icon: Settings },
 ]
 

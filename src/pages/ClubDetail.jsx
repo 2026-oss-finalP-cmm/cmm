@@ -81,7 +81,8 @@ export default function ClubDetail() {
               </a>
             ) : (
               <span className="inline-block bg-gray-100 text-gray-500 text-sm rounded-md px-5 py-2.5">
-                {status.state === 'soon' ? `${formatMD(club.recruitStart)}부터 지원 가능` : '모집 기간 아님'}
+                {status.state === 'soon' ? `${formatMD(club.recruitStart)}부터 지원 가능`
+                  : status.state === 'open' ? '지원 방법은 동아리에 문의' : '모집 기간 아님'}
               </span>
             )}
           </div>

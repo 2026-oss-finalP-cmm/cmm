@@ -56,7 +56,7 @@ export default function Dashboard() {
       <ClubBoard />
 
       <div>
-        <h3 className="font-display font-bold text-ink-900 dark:text-white mb-3">Quick Actions</h3>
+        <h3 className="font-display font-bold text-ink-900 dark:text-white mb-3">바로가기</h3>
         <div className={`grid gap-3 ${isPresident ? 'grid-cols-3' : 'grid-cols-2'}`}>
           <QuickAction icon={MapPin} label="장소 예약" disabled tone="blue" />
           {isPresident && <QuickAction icon={UserCheck} label="정모 시간!" onClick={() => setAttendanceOpen(true)} tone="amber" />}

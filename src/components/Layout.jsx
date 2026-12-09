@@ -7,15 +7,16 @@ import { useData } from '../context/DataContext'
 import { managementPath } from '../features/management/clubAccess'
 
 const TITLES = {
-  '': 'Dashboard',
+  '': '대시보드',
   '/months': '동아리 일정',
-  '/members': 'Members',
-  '/payments': 'Monthly Payments',
-  '/fines': 'Fine Management',
+  '/members': '멤버 관리',
+  '/payments': '회비제출내역',
+  '/fines': '벌금관리',
   '/board': '동아리 게시판',
   '/attendance': '출석관리부',
   '/promotion': '동아리 홍보',
-  '/settings': 'Settings',
+  '/settings': '설정',
+  '/news': '활동 소식',
 }
 
 export default function Layout() {
@@ -23,7 +24,7 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const section = pathname.slice(managementPath(clubId).length)
-  const title = section.startsWith('/members/') ? 'Member Profile' : (TITLES[section.replace(/\/$/, '')] || clubProfile.name)
+  const title = section.startsWith('/members/') ? '멤버 정보' : (TITLES[section.replace(/\/$/, '')] || clubProfile.name)
 
   return (
     <div className="min-h-screen app-shell">

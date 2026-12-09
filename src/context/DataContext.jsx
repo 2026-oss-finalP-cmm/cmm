@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, useCal
 import { getAll, getDB, put, remove, exportAllData, importAllData, STORES } from '../db/db'
 import { createMember, saveMemberChanges, saveSemesterDues } from '../db/memberRepository'
 import { loadClubMembersAndMonths } from '../features/management/clubRoster'
-import { removeClubMembership } from '../api/mockapi'
+import { addClubMembership, removeClubMembership, updateClub } from '../api/mockapi'
 import { useAuth } from './AuthContext'
 import { uid } from '../utils/format'
 import { loadClubProfile, saveClubProfile } from '../features/promotion/clubProfile'
@@ -135,17 +135,35 @@ export function DataProvider({ club, roster, account, children }) {
     flashSaving()
     const member = await createMember(data, schedule.current.id, storageKey)
     setMembers((list) => [...list, member])
-    logActivity(`Added member ${member.name}`)
-    pushToast(`${member.name} added`)
+    logActivity(`멤버 추가 · ${member.name}`)
+    pushToast(`${member.name} 멤버를 추가했습니다.`)
     return member
   }, [flashSaving, logActivity, pushToast, schedule.current.id, storageKey, isPresident])
+
+  // 학번으로 부원 등록: MockAPI 계정에 이 동아리를 넣고(내 동아리·관리 창에 들어올 수 있게 됨)
+  // 이 동아리의 멤버 목록(IndexedDB)에도 계정과 연결된 멤버를 바로 추가한다
+  const addAccountMember = useCallback(async (studentId) => {
+    requirePresident(isPresident)
+    const account = await addClubMembership(studentId, clubId)
+    const memberId = `account:${account.id}`
+    const existing = members.find((m) => m.id === memberId)
+    const member = existing ?? {
+      id: memberId, accountId: account.id, name: account.name, status: 'active',
+      joiningDate: new Date().toISOString().slice(0, 10), semesterDues: {}, createdAt: Date.now(),
+    }
+    await put(STORES.members, member, storageKey)
+    if (!existing) setMembers((list) => [...list, member])
+    logActivity(`부원 등록 · ${account.name} (${account.studentId})`)
+    pushToast(`${account.name} 학생을 부원으로 등록했습니다.`)
+    return member
+  }, [isPresident, clubId, members, storageKey, logActivity, pushToast])
 
   const updateMember = useCallback(async (id, patch) => {
     requirePresident(isPresident)
     flashSaving()
     const updated = await saveMemberChanges(id, patch, storageKey)
     setMembers((list) => list.map((member) => member.id === id ? updated : member))
-    logActivity(`Updated member details`)
+    logActivity('멤버 정보 수정')
   }, [flashSaving, logActivity, storageKey, isPresident])
 
   const updateSemesterReset = useCallback(async (date, semesterId) => {
@@ -179,7 +197,7 @@ export function DataProvider({ club, roster, account, children }) {
     setMembers((m) => m.filter((x) => x.id !== id))
     setPayments((p) => p.filter((x) => x.memberId !== id))
     setFines((f) => f.filter((x) => x.memberId !== id))
-    logActivity(`Deleted member ${target?.name || ''}`)
+    logActivity(`멤버 제명 · ${target?.name || ''}`)
     pushToast(`${target?.name || '멤버'} 제명을 완료했습니다.`, 'danger')
     if (target?.accountId === account.id) await refreshUser()
   }, [members, flashSaving, logActivity, pushToast, storageKey, isPresident, clubId, account.id, refreshUser])
@@ -198,8 +216,8 @@ export function DataProvider({ club, roster, account, children }) {
       const others = list.filter((m) => m.id !== monthId)
       return [...others, updated]
     })
-    logActivity(value > 0 ? `Added ${value} carried forward from last month to this month's total` : `Cleared last month's carried-forward amount`)
-    pushToast(value > 0 ? "Last month's balance added to this month" : 'Carried-forward amount cleared')
+    logActivity(value > 0 ? `지난달 잔액 ${value}원을 이번 달에 더함` : '지난달 이월 금액 지움')
+    pushToast(value > 0 ? '지난달 잔액을 이번 달에 더했습니다.' : '이월 금액을 지웠습니다.')
   }, [flashSaving, logActivity, pushToast, storageKey, isPresident])
 
   // Member-level: record what a member still owed from last month, kept
@@ -222,7 +240,7 @@ export function DataProvider({ club, roster, account, children }) {
       return [...others, merged]
     })
     const member = members.find((m) => m.id === memberId)
-    logActivity(`Recorded last month's pending amount for ${member?.name || 'a member'}`)
+    logActivity(`지난달 미납액 기록 · ${member?.name || '멤버'}`)
   }, [members, flashSaving, logActivity, storageKey, isPresident])
 
   const applyFineChanges = useCallback((changes) => {
@@ -299,8 +317,8 @@ export function DataProvider({ club, roster, account, children }) {
     }
     await put(STORES.expenses, expense, storageKey)
     setExpenses((e) => [...e, expense])
-    logActivity(`Expense "${expense.title}" of ${expense.amount} recorded`)
-    pushToast('Expense added')
+    logActivity(`지출 기록 · ${expense.title} ${expense.amount}원`)
+    pushToast('지출을 추가했습니다.')
     return expense
   }, [flashSaving, logActivity, pushToast, storageKey, isPresident])
 
@@ -321,7 +339,7 @@ export function DataProvider({ club, roster, account, children }) {
     setLastDeleted({ type: 'expense', data: target })
     await remove(STORES.expenses, id, storageKey)
     setExpenses((e) => e.filter((x) => x.id !== id))
-    pushToast('Expense deleted', 'danger')
+    pushToast('지출을 삭제했습니다.', 'danger')
   }, [expenses, flashSaving, pushToast, storageKey, isPresident])
 
   // ---------- Undo ----------
@@ -333,14 +351,28 @@ export function DataProvider({ club, roster, account, children }) {
     if (!data) return
     if (type === 'expense') { await put(STORES.expenses, data, storageKey); setExpenses((e) => [...e, data]) }
     setLastDeleted(null)
-    pushToast('Restored')
+    pushToast('되돌렸습니다.')
   }, [lastDeleted, flashSaving, pushToast, storageKey, isPresident])
 
+  // 동아리 홍보 정보 저장
+  // 1) 이 브라우저(IndexedDB)에 사진·SNS 등 전체 홍보 정보를 저장하고
+  // 2) 학생 화면에 보이는 칸(소개, 장소, 분과, 모집 기간, 지원 링크)은 MockAPI clubs 에도 저장한다
+  //    -> 전체 동아리 목록의 모집 배지(D-day)와 동아리 페이지가 바로 바뀐다 (사진은 용량이 커서 제외)
   const updateClubProfile = useCallback(async (profile) => {
     requirePresident(isPresident)
-    setClubProfile(await saveClubProfile(profile, club, storageKey))
-    pushToast('동아리 홍보 정보를 저장했습니다.')
-  }, [pushToast, storageKey, isPresident, club])
+    const saved = await saveClubProfile(profile, club, storageKey)
+    await updateClub(clubId, {
+      intro: saved.tagline || '',
+      description: saved.description || '',
+      place: saved.roomLocation || '',
+      category: (saved.division || '').replace(/분과$/, '') || club.category,
+      applyUrl: saved.joinUrl || '',
+      recruitStart: saved.recruitmentStart || '',
+      recruitEnd: saved.recruitmentEnd || '',
+    })
+    setClubProfile(saved)
+    pushToast('동아리 홍보 정보를 저장했습니다. 학생 화면에도 반영됩니다.')
+  }, [pushToast, storageKey, isPresident, club, clubId])
 
   // ---------- Backup ----------
   const exportBackup = useCallback(async () => {
@@ -361,7 +393,7 @@ export function DataProvider({ club, roster, account, children }) {
     setAttendanceRecords(await getAll(STORES.attendance, storageKey))
     setFineSettings(await loadFineSettings(storageKey))
     setMembers(m); setMonths(mo); setPayments(pay); setFines(fi); setExpenses(ex)
-    pushToast('Backup restored')
+    pushToast('백업을 복원했습니다.')
   }, [pushToast, storageKey, isPresident, club, roster])
 
   const ownMember = members.find(({ accountId }) => accountId === account.id)
@@ -374,13 +406,13 @@ export function DataProvider({ club, roster, account, children }) {
     clubId, storageKey, isPresident, actor, ownMember,
     loading, loadError, members, months, payments, fines: visibleFines, expenses, activity, clubProfile, updateClubProfile,
     saveStatus, toasts, lastDeleted,
-    addMember, updateMember, deleteMember, setSemesterDues, schedule, updateSemesterReset,
+    addMember, addAccountMember, updateMember, deleteMember, setSemesterDues, schedule, updateSemesterReset,
     setCarriedForward, setPendingFromLastMonth,
     saveFines, updateFine, deleteFines, attendanceRecords, recordAttendance, removeAttendance, fineSettings, updateFineSettings,
     addExpense, updateExpense, deleteExpense,
     undoLastDelete, exportBackup, importBackup, pushToast,
   }), [clubId, storageKey, isPresident, actor, ownMember, loading, loadError, members, months, payments, visibleFines, expenses, activity, clubProfile, updateClubProfile, saveStatus, toasts, lastDeleted,
-    addMember, updateMember, deleteMember, setSemesterDues, schedule, updateSemesterReset, setCarriedForward, setPendingFromLastMonth,
+    addMember, addAccountMember, updateMember, deleteMember, setSemesterDues, schedule, updateSemesterReset, setCarriedForward, setPendingFromLastMonth,
     saveFines, updateFine, deleteFines, attendanceRecords, recordAttendance, removeAttendance, fineSettings, updateFineSettings,
     addExpense, updateExpense, deleteExpense, undoLastDelete, exportBackup, importBackup, pushToast])
 

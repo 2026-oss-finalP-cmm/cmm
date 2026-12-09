@@ -1,4 +1,4 @@
-export const presidentPages = ['attendance', 'payments', 'fines']
+export const presidentPages = ['attendance', 'payments', 'fines', 'news']
 
 export function managementPath(clubId) {
   return `/admin/${encodeURIComponent(clubId)}`

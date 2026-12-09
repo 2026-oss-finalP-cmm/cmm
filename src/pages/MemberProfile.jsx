@@ -28,7 +28,7 @@ export default function MemberProfile() {
   const memberFines = useMemo(() => fines.filter((f) => f.memberId === id).sort((a, b) => b.date.localeCompare(a.date)), [fines, id])
 
   if (!member) {
-    return <EmptyState title="Member not found" message="This member may have been removed." action={<button onClick={() => navigate('../members')} className="btn-primary px-5">Back to Members</button>} />
+    return <EmptyState title="멤버를 찾을 수 없습니다" message="이미 제명되었을 수 있습니다." action={<button onClick={() => navigate('../members')} className="btn-primary px-5">멤버 목록으로</button>} />
   }
 
   const canViewFines = isPresident || ownMember?.id === id

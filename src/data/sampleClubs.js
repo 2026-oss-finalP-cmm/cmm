@@ -96,7 +96,7 @@ export const SAMPLE_CLUBS = RAW.map(([name, category, intro, description, meetin
   memberCount: null,
   recruitStart: dateFromToday(start),
   recruitEnd: dateFromToday(start + length),
-  applyUrl: 'https://forms.google.com/',
+  applyUrl: '', // 실제 지원서 주소는 회장이 관리 창 > 동아리 홍보 > 가입 신청 URL 에 넣는다
   contact: '-',
   posts: posts.map(([title, daysAgo]) => ({ title, date: dateFromToday(-daysAgo) })),
 }))

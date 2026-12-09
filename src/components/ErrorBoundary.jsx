@@ -24,15 +24,15 @@ export default class ErrorBoundary extends Component {
             <div className="h-12 w-12 rounded-2xl bg-rose-500/10 grid place-items-center mx-auto mb-3">
               <AlertTriangle size={24} className="text-rose-500" />
             </div>
-            <h2 className="font-display font-bold text-lg text-ink-900 dark:text-white">Something went wrong</h2>
+            <h2 className="font-display font-bold text-lg text-ink-900 dark:text-white">문제가 생겼습니다</h2>
             <p className="text-sm text-ink-400 mt-1.5">
-              This screen ran into a problem. Your data is safe on this device — reloading usually fixes it.
+              화면을 그리는 중에 오류가 났습니다. 데이터는 그대로 있으니 새로고침해 보세요.
             </p>
             <button
               onClick={() => window.location.reload()}
               className="btn-primary w-full mt-5 flex items-center justify-center gap-2"
             >
-              <RefreshCw size={16} /> Reload App
+              <RefreshCw size={16} /> 새로고침
             </button>
           </div>
         </div>

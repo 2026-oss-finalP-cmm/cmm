@@ -2,7 +2,14 @@ import { getAll, getDB, put, STORES } from '../../db/db'
 import { uid } from '../../utils/format'
 import { canDeleteEntry, canEditPost, canWritePost } from './boardPermissions'
 
+import { changeClubList, getClubList, isUsingSample } from '../../api/mockapi'
+
 const apiBase = import.meta.env.VITE_BOARD_API_URL?.replace(/\/$/, '')
+// 게시판 저장 위치 (위에서부터 우선)
+//   1) VITE_BOARD_API_URL 이 있으면 그 서버
+//   2) VITE_API_BASE(MockAPI)가 있으면 동아리(clubs) 칸의 board 배열 -> 다른 기기·부원도 같은 글을 봄
+//   3) 둘 다 없으면 이 브라우저의 IndexedDB
+const useMockApi = !apiBase && !isUsingSample
 
 async function request(actor, path, method = 'GET', data) {
   const response = await fetch(`${apiBase}/clubs/${encodeURIComponent(actor.clubId)}${path}`, {
@@ -15,7 +22,9 @@ async function request(actor, path, method = 'GET', data) {
 }
 
 export async function listPosts(actor) {
-  const posts = await (apiBase ? request(actor, '/posts') : getAll(STORES.boardPosts, actor.storageKey))
+  const posts = await (apiBase ? request(actor, '/posts')
+    : useMockApi ? getClubList(actor.clubId, 'board')
+      : getAll(STORES.boardPosts, actor.storageKey))
   return posts.sort((a, b) => b.createdAt - a.createdAt)
 }
 
@@ -27,6 +36,10 @@ export async function createPost(actor, body) {
   if (!canWritePost(actor)) throw new Error('Post creation denied')
   if (apiBase) return request(actor, '/posts', 'POST', { body })
   const post = createEntry('post', actor, body)
+  if (useMockApi) {
+    await changeClubList(actor.clubId, 'board', (posts) => [...posts, post])
+    return post
+  }
   await put(STORES.boardPosts, post, actor.storageKey)
   return post
 }
@@ -84,6 +97,17 @@ function postPath(postId) {
 }
 
 async function updatePost(postId, actor, update) {
+  // MockAPI 모드: board 배열에서 글을 찾아 바꾸고(null 이면 삭제) 배열 전체를 다시 저장
+  if (useMockApi) {
+    let updated
+    await changeClubList(actor.clubId, 'board', (posts) => {
+      const post = posts.find((item) => item.id === postId)
+      if (!post) throw new Error('Post not found')
+      updated = update(post)
+      return updated ? posts.map((item) => item.id === postId ? updated : item) : posts.filter((item) => item.id !== postId)
+    })
+    return updated
+  }
   const db = await getDB(actor.storageKey)
   const tx = db.transaction(STORES.boardPosts, 'readwrite')
   const post = await tx.store.get(postId)

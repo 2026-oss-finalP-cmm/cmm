@@ -186,6 +186,24 @@ export async function deletePost(id) {
   return { id }
 }
 
+// ----- 동아리별 공유 목록 (게시판 board, 일정 events) -----
+// 무료 플랜은 리소스 2개뿐이라 게시판·일정도 posts처럼 동아리(clubs) 칸 안에 배열로 저장한다.
+//   clubs/35 = { ..., board: [게시글...], events: [일정...] }
+// 읽기: 동아리를 받아서 그 칸을 돌려줌 / 쓰기: 배열 전체를 바꿔 PUT
+// (MockAPI 모드에서만 사용. 샘플 모드에서는 각 기능이 원래대로 IndexedDB에 저장)
+export async function getClubList(clubId, field) {
+  const club = await request(`/clubs/${clubId}`)
+  return Array.isArray(club[field]) ? club[field] : []
+}
+
+// change(list) 가 새 배열을 돌려주면 저장한다. change 안에서 throw 하면 저장하지 않음
+export async function changeClubList(clubId, field, change) {
+  const list = await getClubList(clubId, field)
+  const next = change(list)
+  await request(`/clubs/${clubId}`, { method: 'PUT', body: JSON.stringify({ [field]: next }) })
+  return next
+}
+
 // ----- users (학생·회장 계정) -----
 export async function getUsers() {
   if (isUsingSample) return wait(load().users)
@@ -198,6 +216,19 @@ export async function getClubRoster(clubId) {
     const role = clubRole(user, clubId)
     return role ? [{ id: String(user.id), name: user.name, role }] : []
   })
+}
+
+// 회장이 학번으로 부원 등록: 그 학생 계정의 clubIds 에 이 동아리를 넣고 역할을 member 로 둔다
+// 반환: 등록된 계정 { id, name, studentId }
+export async function addClubMembership(studentId, clubId) {
+  const users = await getUsers()
+  const user = users.find((u) => String(u.studentId) === String(studentId).trim())
+  if (!user) throw new Error('가입되지 않은 학번입니다. 학생이 먼저 회원가입을 해야 합니다')
+  const clubIds = (user.clubIds ?? []).map(String)
+  if (clubIds.includes(String(clubId))) throw new Error('이미 이 동아리 부원입니다')
+  const clubRoles = { ...user.clubRoles, [clubId]: 'member' }
+  await updateUser(user.id, { clubIds: [...clubIds, String(clubId)], clubRoles })
+  return { id: String(user.id), name: user.name, studentId: String(user.studentId) }
 }
 
 export async function removeClubMembership(userId, clubId) {
