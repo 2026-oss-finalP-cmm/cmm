@@ -3,6 +3,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { formatDate } from '../../utils/format'
 import { deletePost, editPost } from './boardRepository'
 import PostComments from './PostComments'
+import { canDeleteEntry, canEditPost } from './boardPermissions'
 
 const actionClass = 'grid min-h-10 min-w-12 place-items-center rounded-lg px-3 hover:bg-cloud-100 disabled:opacity-50 dark:hover:bg-white/10'
 
@@ -12,7 +13,8 @@ export default function BoardPost({ post, author, onEdit, onDelete, onCommentCha
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const pending = useRef(false)
-  const isOwner = Boolean(author && author.id === post.authorId)
+  const canEdit = canEditPost(author, post)
+  const canDelete = canDeleteEntry(author, post)
 
   function openMode(nextMode) {
     setError('')
@@ -22,7 +24,8 @@ export default function BoardPost({ post, author, onEdit, onDelete, onCommentCha
 
   async function save(event) {
     event.preventDefault()
-    if (!isOwner || pending.current || (mode === 'edit' && !draft.trim())) return
+    if (pending.current) return
+    if (mode === 'edit' ? !canEdit || !draft.trim() : !canDelete) return
     pending.current = true
     setBusy(true)
     setError('')
@@ -49,21 +52,21 @@ export default function BoardPost({ post, author, onEdit, onDelete, onCommentCha
           {post.title && <h4 className="font-semibold text-ink-900 dark:text-white">{post.title}</h4>}
           <p className="text-xs text-ink-400">{post.authorName} · {formatDate(post.createdAt)}{post.updatedAt && ' · 수정됨'}</p>
         </div>
-        {isOwner && (
+        {(canEdit || canDelete) && (
           <div className="flex shrink-0 gap-1">
-            <button type="button" aria-label="게시글 수정" title="게시글 수정" disabled={busy}
+            {canEdit && <button type="button" aria-label="게시글 수정" title="게시글 수정" disabled={busy}
               className={actionClass + ' text-blue-600 dark:text-blue-400'} onClick={() => openMode('edit')}>
               <Pencil size={15} aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="게시글 삭제" title="게시글 삭제" disabled={busy}
+            </button>}
+            {canDelete && <button type="button" aria-label="게시글 삭제" title="게시글 삭제" disabled={busy}
               className={actionClass + ' text-rose-600 dark:text-rose-400'} onClick={() => openMode('delete')}>
               <Trash2 size={15} aria-hidden="true" />
-            </button>
+            </button>}
           </div>
         )}
       </div>
       {mode !== 'edit' && <p className="whitespace-pre-wrap text-sm">{post.body}</p>}
-      {isOwner && mode && (
+      {mode && (
         <form className="space-y-2" onSubmit={save}>
           {mode === 'edit' ? (
             <textarea className="input" aria-label="게시글 내용 수정" maxLength={5000} rows={3}

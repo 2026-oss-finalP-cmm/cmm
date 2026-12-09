@@ -1,12 +1,24 @@
+import { addDays, startOfDay } from 'date-fns'
+import { semesterSchedule } from '../utils/semester'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react'
-import { getAll, put, remove, getByIndex, exportAllData, importAllData, STORES } from '../db/db'
+import { getAll, getDB, put, remove, exportAllData, importAllData, STORES } from '../db/db'
 import { createMember, saveMemberChanges, saveSemesterDues } from '../db/memberRepository'
-import { buildSeedMembers } from '../db/seed'
+import { loadClubMembersAndMonths } from '../features/management/clubRoster'
+import { removeClubMembership } from '../api/mockapi'
+import { useAuth } from './AuthContext'
 import { uid } from '../utils/format'
-import { currentMonthId } from '../utils/month'
 import { loadClubProfile, saveClubProfile } from '../features/promotion/clubProfile'
+import { deleteAttendance, preserveAttendanceAndDeleteMember, saveAttendance } from '../features/attendance/attendanceRepository'
+
+import { defaultFineSettings, loadFineSettings, saveFineSettings } from '../features/fines/fineSettings'
+
+import { deleteFineBatch, saveFineBatch } from '../features/fines/fineRecords'
 
 const DataContext = createContext(null)
+
+function requirePresident(isPresident) {
+  if (!isPresident) throw new Error('회장 권한이 필요합니다.')
+}
 
 export function useData() {
   const ctx = useContext(DataContext)
@@ -14,12 +26,23 @@ export function useData() {
   return ctx
 }
 
-export function DataProvider({ children }) {
+export function DataProvider({ club, roster, account, children }) {
+  // The pre-merge IndexedDB belongs to HAC. Other clubs are keyed by their platform ID.
+  const clubId = String(club.id)
+  const storageKey = club.name.trim().toUpperCase() === 'HAC' ? undefined : clubId
+  const isPresident = account.role === 'president'
+  const { refreshUser } = useAuth()
+  const actor = useMemo(() => ({ ...account, clubId, storageKey }), [account, clubId, storageKey])
   const [clubProfile, setClubProfile] = useState({})
+  const [semesterOverrides, setSemesterOverrides] = useState({})
+  const [today, setToday] = useState(() => new Date())
+  const schedule = useMemo(() => semesterSchedule(today, semesterOverrides), [today, semesterOverrides])
   const [members, setMembers] = useState([])
   const [months, setMonths] = useState([])
   const [payments, setPayments] = useState([])
   const [fines, setFines] = useState([])
+  const [attendanceRecords, setAttendanceRecords] = useState([])
+  const [fineSettings, setFineSettings] = useState(defaultFineSettings)
   const [expenses, setExpenses] = useState([])
   const [activity, setActivity] = useState([])
   const [loading, setLoading] = useState(true)
@@ -27,6 +50,17 @@ export function DataProvider({ children }) {
   const [toasts, setToasts] = useState([])
   const [lastDeleted, setLastDeleted] = useState(null)
   const savingTimer = useRef(null)
+
+  useEffect(() => {
+    const refresh = () => setToday(new Date())
+    const resetAt = addDays(startOfDay(today), 1).getTime()
+    const timer = setTimeout(refresh, Math.max(0, resetAt - Date.now()))
+    window.addEventListener('focus', refresh)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [today])
 
   const flashSaving = useCallback(() => {
     setSaveStatus('saving')
@@ -43,16 +77,8 @@ export function DataProvider({ children }) {
   const logActivity = useCallback(async (text) => {
     const entry = { id: uid('act'), text, at: Date.now() }
     setActivity((a) => [entry, ...a].slice(0, 200))
-    await put(STORES.activity, entry)
-  }, [])
-
-  const ensureCurrentMonth = useCallback(async (monthList) => {
-    const mid = currentMonthId()
-    if (monthList.some((month) => month.id === mid)) return monthList
-    const month = { id: mid, createdAt: Date.now() }
-    await put(STORES.months, month)
-    return [...monthList, month]
-  }, [])
+    await put(STORES.activity, entry, storageKey)
+  }, [storageKey])
 
   const [loadError, setLoadError] = useState(null)
 
@@ -60,41 +86,36 @@ export function DataProvider({ children }) {
     let cancelled = false
     ;(async () => {
       try {
-        let m = await getAll(STORES.members)
-        let mo = await getAll(STORES.months)
-        let pay = await getAll(STORES.payments)
-        let fi = await getAll(STORES.fines)
-        const ex = await getAll(STORES.expenses)
-        const act = await getAll(STORES.activity)
-        const profile = await loadClubProfile()
+        const { members: m, months: mo, storedMemberIds } = await loadClubMembersAndMonths(roster, storageKey)
+        const [pay, fi, ex, act, profile, attendance, settings, db] = await Promise.all([
+          getAll(STORES.payments, storageKey),
+          getAll(STORES.fines, storageKey),
+          getAll(STORES.expenses, storageKey),
+          getAll(STORES.activity, storageKey),
+          loadClubProfile(club, storageKey),
+          getAll(STORES.attendance, storageKey),
+          loadFineSettings(storageKey),
+          getDB(storageKey),
+        ])
+        const semesterSettings = await db.get(STORES.meta, 'semesterOverrides')
 
-        if (m.length === 0 && mo.length === 0) {
-          m = buildSeedMembers()
-          for (const mem of m) await put(STORES.members, mem)
-          mo = await ensureCurrentMonth(mo)
-        } else {
-          // Self-heal: earlier versions of the app deleted a member but left their
-          // payments/fines behind, which kept inflating member counts and totals
-          // in Reports. Prune anything still pointing at a member that's gone.
-          const memberIds = new Set(m.map((mem) => mem.id))
-          const orphanPayments = pay.filter((p) => !memberIds.has(p.memberId))
-          const orphanFines = fi.filter((f) => !memberIds.has(f.memberId))
-          if (orphanPayments.length || orphanFines.length) {
-            for (const p of orphanPayments) await remove(STORES.payments, p.id)
-            for (const f of orphanFines) await remove(STORES.fines, f.id)
-            pay = pay.filter((p) => memberIds.has(p.memberId))
-            fi = fi.filter((f) => memberIds.has(f.memberId))
-          }
-
-          mo = await ensureCurrentMonth(mo)
-        }
+        // Remove records orphaned by earlier versions, keeping records of former linked members.
+        const orphanPayments = pay.filter(({ memberId }) => !storedMemberIds.has(memberId))
+        const orphanFines = fi.filter(({ memberId }) => !storedMemberIds.has(memberId))
+        await Promise.all([
+          ...orphanPayments.map(({ id }) => remove(STORES.payments, id, storageKey)),
+          ...orphanFines.map(({ id }) => remove(STORES.fines, id, storageKey)),
+        ])
 
         if (cancelled) return
+        setSemesterOverrides(semesterSettings?.value ?? {})
         setClubProfile(profile)
         setMembers(m)
         setMonths(mo)
-        setPayments(pay)
-        setFines(fi)
+        setPayments(pay.filter(({ memberId }) => storedMemberIds.has(memberId)))
+        setAttendanceRecords(attendance)
+        setFineSettings(settings)
+        setFines(fi.filter(({ memberId }) => storedMemberIds.has(memberId)))
         setExpenses(ex)
         setActivity(act.sort((a, b) => b.at - a.at))
       } catch (err) {
@@ -106,70 +127,86 @@ export function DataProvider({ children }) {
       }
     })()
     return () => { cancelled = true }
-  }, [ensureCurrentMonth])
+  }, [club, roster, storageKey])
 
   // ---------- Members ----------
   const addMember = useCallback(async (data) => {
+    requirePresident(isPresident)
     flashSaving()
-    const member = await createMember(data)
+    const member = await createMember(data, schedule.current.id, storageKey)
     setMembers((list) => [...list, member])
     logActivity(`Added member ${member.name}`)
     pushToast(`${member.name} added`)
     return member
-  }, [flashSaving, logActivity, pushToast])
+  }, [flashSaving, logActivity, pushToast, schedule.current.id, storageKey, isPresident])
 
   const updateMember = useCallback(async (id, patch) => {
+    requirePresident(isPresident)
     flashSaving()
-    const updated = await saveMemberChanges(id, patch)
+    const updated = await saveMemberChanges(id, patch, storageKey)
     setMembers((list) => list.map((member) => member.id === id ? updated : member))
     logActivity(`Updated member details`)
-  }, [flashSaving, logActivity])
+  }, [flashSaving, logActivity, storageKey, isPresident])
+
+  const updateSemesterReset = useCallback(async (date, semesterId) => {
+    requirePresident(isPresident)
+    const db = await getDB(storageKey)
+    const tx = db.transaction(STORES.meta, 'readwrite')
+    const previous = await tx.store.get('semesterOverrides')
+    const value = previous?.value ?? {}
+    const nextSchedule = semesterSchedule(new Date(), value)
+    if (semesterId !== nextSchedule.next.id || date < nextSchedule.earliest || date > nextSchedule.latest) {
+      throw new Error('설정 가능한 날짜를 선택해 주세요.')
+    }
+    const updated = { ...value, [nextSchedule.next.id]: date }
+    await Promise.all([tx.store.put({ key: 'semesterOverrides', value: updated }), tx.done])
+    setSemesterOverrides(updated)
+  }, [storageKey, isPresident])
 
   const setSemesterDues = useCallback(async (id, semesterId, status) => {
-    const updated = await saveSemesterDues(id, semesterId, status)
+    requirePresident(isPresident)
+    const updated = await saveSemesterDues(id, semesterId, status, storageKey)
     setMembers((list) => list.map((member) => member.id === id ? updated : member))
-  }, [])
+  }, [storageKey, isPresident])
 
   const deleteMember = useCallback(async (id) => {
+    requirePresident(isPresident)
     flashSaving()
     const target = members.find((m) => m.id === id)
-    // Keep the member's own payments/fines so "Undo" can bring everything back together.
-    const relatedPayments = await getByIndex(STORES.payments, 'byMember', id)
-    const relatedFines = await getByIndex(STORES.fines, 'byMember', id)
-    setLastDeleted({ type: 'member', data: target, relatedPayments, relatedFines })
-
-    await remove(STORES.members, id)
-    for (const p of relatedPayments) await remove(STORES.payments, p.id)
-    for (const f of relatedFines) await remove(STORES.fines, f.id)
-
+    if (target?.accountId) await removeClubMembership(target.accountId, clubId)
+    const preservedRecords = await preserveAttendanceAndDeleteMember(id, storageKey)
+    setAttendanceRecords(preservedRecords)
     setMembers((m) => m.filter((x) => x.id !== id))
     setPayments((p) => p.filter((x) => x.memberId !== id))
     setFines((f) => f.filter((x) => x.memberId !== id))
     logActivity(`Deleted member ${target?.name || ''}`)
-    pushToast(`${target?.name || 'Member'} deleted`, 'danger')
-  }, [members, flashSaving, logActivity, pushToast])
+    pushToast(`${target?.name || '멤버'} 제명을 완료했습니다.`, 'danger')
+    if (target?.accountId === account.id) await refreshUser()
+  }, [members, flashSaving, logActivity, pushToast, storageKey, isPresident, clubId, account.id, refreshUser])
 
   // ---------- Last month carry-over ----------
   // Club-level: add last month's leftover balance into this month's total budget.
   const setCarriedForward = useCallback(async (monthId, amount) => {
+    requirePresident(isPresident)
     flashSaving()
     const value = Number(amount) || 0
     setMonths((list) => {
       const existing = list.find((m) => m.id === monthId)
       const base = existing || { id: monthId, createdAt: Date.now() }
       const updated = { ...base, carriedForward: value }
-      put(STORES.months, updated)
+      put(STORES.months, updated, storageKey)
       const others = list.filter((m) => m.id !== monthId)
       return [...others, updated]
     })
     logActivity(value > 0 ? `Added ${value} carried forward from last month to this month's total` : `Cleared last month's carried-forward amount`)
     pushToast(value > 0 ? "Last month's balance added to this month" : 'Carried-forward amount cleared')
-  }, [flashSaving, logActivity, pushToast])
+  }, [flashSaving, logActivity, pushToast, storageKey, isPresident])
 
   // Member-level: record what a member still owed from last month, kept
   // separate from this month's own fee so it never changes this month's
   // paid/partial/unpaid status — purely a carried-over note.
   const setPendingFromLastMonth = useCallback(async (monthId, memberId, amount) => {
+    requirePresident(isPresident)
     flashSaving()
     const value = Number(amount) || 0
     setPayments((list) => {
@@ -180,56 +217,75 @@ export function DataProvider({ children }) {
         defaultFee: member?.defaultFee || 0, amountPaid: 0, status: 'unpaid', updatedAt: Date.now(),
       }
       const merged = { ...base, pendingFromLastMonth: value, updatedAt: Date.now() }
-      put(STORES.payments, merged)
+      put(STORES.payments, merged, storageKey)
       const others = list.filter((p) => !(p.monthId === monthId && p.memberId === memberId))
       return [...others, merged]
     })
     const member = members.find((m) => m.id === memberId)
     logActivity(`Recorded last month's pending amount for ${member?.name || 'a member'}`)
-  }, [members, flashSaving, logActivity])
+  }, [members, flashSaving, logActivity, storageKey, isPresident])
+
+  const applyFineChanges = useCallback((changes) => {
+    if (!changes.length) return
+    const changedIds = new Set(changes.map(({ id }) => id))
+    setFines((current) => [...current.filter(({ id }) => !changedIds.has(id)), ...changes.flatMap(({ fine }) => fine ? [fine] : [])])
+  }, [])
+
+  const recordAttendance = useCallback(async (date, entries, existing) => {
+    requirePresident(isPresident)
+    const { record, changes } = await saveAttendance(date, entries, existing, storageKey)
+    setAttendanceRecords((current) => [...current.filter((item) => item.date !== date), record])
+    applyFineChanges(changes)
+    return record
+  }, [applyFineChanges, storageKey, isPresident])
+
+  const removeAttendance = useCallback(async (date) => {
+    requirePresident(isPresident)
+    const changes = await deleteAttendance(date, storageKey)
+    setAttendanceRecords((current) => current.filter((item) => item.date !== date))
+    applyFineChanges(changes)
+  }, [applyFineChanges, storageKey, isPresident])
+
+  const updateFineSettings = useCallback(async (settings) => {
+    requirePresident(isPresident)
+    await saveFineSettings(settings, storageKey)
+    setFineSettings(settings)
+  }, [storageKey, isPresident])
 
   // ---------- Fines ----------
-  const addFine = useCallback(async (data) => {
-    flashSaving()
-    const fine = {
-      id: uid('fine'),
-      memberId: data.memberId,
-      reason: data.reason,
-      amount: Number(data.amount) || 0,
-      date: data.date || new Date().toISOString().slice(0, 10),
-      status: data.status || 'unpaid',
-      datePaid: data.status === 'paid' ? (data.datePaid || new Date().toISOString().slice(0, 10)) : '',
-      notes: data.notes || '',
-      createdAt: Date.now(),
-    }
-    await put(STORES.fines, fine)
-    setFines((f) => [...f, fine])
-    const member = members.find((m) => m.id === data.memberId)
-    logActivity(`Fine of ${fine.amount} added for ${member?.name || 'member'}`)
-    pushToast('Fine added')
-    return fine
-  }, [members, flashSaving, logActivity, pushToast])
+  const saveFines = useCallback(async (data, existingIds = []) => {
+    requirePresident(isPresident)
+    const records = await saveFineBatch(data, existingIds, storageKey)
+    const replaced = new Set(existingIds)
+    setFines((current) => [...current.filter(({ id }) => !replaced.has(id)), ...records])
+    if (!existingIds.length) logActivity(`벌금 등록 · ${data.reason.trim()} · ${records.length}명`)
+    pushToast(existingIds.length ? '벌금을 수정했습니다.' : '벌금을 추가했습니다.')
+  }, [logActivity, pushToast, storageKey, isPresident])
 
   const updateFine = useCallback(async (id, patch) => {
+    requirePresident(isPresident)
     flashSaving()
-    setFines((list) => {
-      const updated = list.map((f) => (f.id === id ? { ...f, ...patch } : f))
-      put(STORES.fines, updated.find((f) => f.id === id))
-      return updated
-    })
-  }, [flashSaving])
+    const db = await getDB(storageKey)
+    const tx = db.transaction(STORES.fines, 'readwrite')
+    const fine = await tx.store.get(id)
+    if (!fine) return
+    const changes = fine.source === 'attendance' ? { status: patch.status ?? fine.status, datePaid: patch.datePaid ?? fine.datePaid } : patch
+    const updated = { ...fine, ...changes }
+    await Promise.all([tx.store.put(updated), tx.done])
+    setFines((list) => list.map((entry) => entry.id === id ? updated : entry))
+  }, [flashSaving, storageKey, isPresident])
 
-  const deleteFine = useCallback(async (id) => {
-    flashSaving()
-    const target = fines.find((f) => f.id === id)
-    setLastDeleted({ type: 'fine', data: target })
-    await remove(STORES.fines, id)
-    setFines((f) => f.filter((x) => x.id !== id))
-    pushToast('Fine deleted', 'danger')
-  }, [fines, flashSaving, pushToast])
+  const deleteFines = useCallback(async (ids) => {
+    requirePresident(isPresident)
+    await deleteFineBatch(ids, storageKey)
+    const removed = new Set(ids)
+    setFines((current) => current.filter(({ id }) => !removed.has(id)))
+    pushToast('벌금 기록을 삭제했습니다.', 'danger')
+  }, [pushToast, storageKey, isPresident])
 
   // ---------- Expenses ----------
   const addExpense = useCallback(async (data) => {
+    requirePresident(isPresident)
     flashSaving()
     const monthId = (data.date || new Date().toISOString().slice(0, 10)).slice(0, 7)
     const expense = {
@@ -241,90 +297,91 @@ export function DataProvider({ children }) {
       description: data.description || '',
       createdAt: Date.now(),
     }
-    await put(STORES.expenses, expense)
+    await put(STORES.expenses, expense, storageKey)
     setExpenses((e) => [...e, expense])
     logActivity(`Expense "${expense.title}" of ${expense.amount} recorded`)
     pushToast('Expense added')
     return expense
-  }, [flashSaving, logActivity, pushToast])
+  }, [flashSaving, logActivity, pushToast, storageKey, isPresident])
 
   const updateExpense = useCallback(async (id, patch) => {
+    requirePresident(isPresident)
     flashSaving()
     setExpenses((list) => {
       const updated = list.map((e) => (e.id === id ? { ...e, ...patch, monthId: (patch.date || e.date).slice(0, 7) } : e))
-      put(STORES.expenses, updated.find((e) => e.id === id))
+      put(STORES.expenses, updated.find((e) => e.id === id), storageKey)
       return updated
     })
-  }, [flashSaving])
+  }, [flashSaving, storageKey, isPresident])
 
   const deleteExpense = useCallback(async (id) => {
+    requirePresident(isPresident)
     flashSaving()
     const target = expenses.find((e) => e.id === id)
     setLastDeleted({ type: 'expense', data: target })
-    await remove(STORES.expenses, id)
+    await remove(STORES.expenses, id, storageKey)
     setExpenses((e) => e.filter((x) => x.id !== id))
     pushToast('Expense deleted', 'danger')
-  }, [expenses, flashSaving, pushToast])
+  }, [expenses, flashSaving, pushToast, storageKey, isPresident])
 
   // ---------- Undo ----------
   const undoLastDelete = useCallback(async () => {
+    requirePresident(isPresident)
     if (!lastDeleted) return
     flashSaving()
     const { type, data } = lastDeleted
     if (!data) return
-    if (type === 'member') {
-      await put(STORES.members, data)
-      setMembers((m) => [...m, data])
-      const { relatedPayments, relatedFines } = lastDeleted
-      if (relatedPayments?.length) {
-        for (const p of relatedPayments) await put(STORES.payments, p)
-        setPayments((list) => [...list, ...relatedPayments])
-      }
-      if (relatedFines?.length) {
-        for (const f of relatedFines) await put(STORES.fines, f)
-        setFines((list) => [...list, ...relatedFines])
-      }
-    }
-    if (type === 'fine') { await put(STORES.fines, data); setFines((f) => [...f, data]) }
-    if (type === 'expense') { await put(STORES.expenses, data); setExpenses((e) => [...e, data]) }
+    if (type === 'expense') { await put(STORES.expenses, data, storageKey); setExpenses((e) => [...e, data]) }
     setLastDeleted(null)
     pushToast('Restored')
-  }, [lastDeleted, flashSaving, pushToast])
+  }, [lastDeleted, flashSaving, pushToast, storageKey, isPresident])
 
   const updateClubProfile = useCallback(async (profile) => {
-    await saveClubProfile(profile)
-    setClubProfile(profile)
+    requirePresident(isPresident)
+    setClubProfile(await saveClubProfile(profile, club, storageKey))
     pushToast('동아리 홍보 정보를 저장했습니다.')
-  }, [pushToast])
+  }, [pushToast, storageKey, isPresident, club])
 
   // ---------- Backup ----------
   const exportBackup = useCallback(async () => {
-    return exportAllData()
-  }, [])
+    requirePresident(isPresident)
+    return exportAllData(storageKey)
+  }, [storageKey, isPresident])
 
   const importBackup = useCallback(async (data) => {
-    await importAllData(data)
-    const m = await getAll(STORES.members)
-    const mo = await getAll(STORES.months)
-    const pay = await getAll(STORES.payments)
-    const fi = await getAll(STORES.fines)
-    const ex = await getAll(STORES.expenses)
-    setClubProfile(await loadClubProfile())
+    requirePresident(isPresident)
+    await importAllData(data, storageKey)
+    const { members: m, months: mo } = await loadClubMembersAndMonths(roster, storageKey)
+    const pay = await getAll(STORES.payments, storageKey)
+    const fi = await getAll(STORES.fines, storageKey)
+    const ex = await getAll(STORES.expenses, storageKey)
+    setClubProfile(await loadClubProfile(club, storageKey))
+    const db = await getDB(storageKey)
+    setSemesterOverrides((await db.get(STORES.meta, 'semesterOverrides'))?.value ?? {})
+    setAttendanceRecords(await getAll(STORES.attendance, storageKey))
+    setFineSettings(await loadFineSettings(storageKey))
     setMembers(m); setMonths(mo); setPayments(pay); setFines(fi); setExpenses(ex)
     pushToast('Backup restored')
-  }, [pushToast])
+  }, [pushToast, storageKey, isPresident, club, roster])
+
+  const ownMember = members.find(({ accountId }) => accountId === account.id)
+  const visibleFines = useMemo(
+    () => isPresident ? fines : fines.filter(({ memberId }) => memberId === ownMember?.id),
+    [isPresident, fines, ownMember],
+  )
 
   const value = useMemo(() => ({
-    loading, loadError, members, months, payments, fines, expenses, activity, clubProfile, updateClubProfile,
+    clubId, storageKey, isPresident, actor, ownMember,
+    loading, loadError, members, months, payments, fines: visibleFines, expenses, activity, clubProfile, updateClubProfile,
     saveStatus, toasts, lastDeleted,
-    addMember, updateMember, deleteMember, setSemesterDues,
+    addMember, updateMember, deleteMember, setSemesterDues, schedule, updateSemesterReset,
     setCarriedForward, setPendingFromLastMonth,
-    addFine, updateFine, deleteFine,
+    saveFines, updateFine, deleteFines, attendanceRecords, recordAttendance, removeAttendance, fineSettings, updateFineSettings,
     addExpense, updateExpense, deleteExpense,
     undoLastDelete, exportBackup, importBackup, pushToast,
-  }), [loading, loadError, members, months, payments, fines, expenses, activity, clubProfile, updateClubProfile, saveStatus, toasts, lastDeleted,
-    addMember, updateMember, deleteMember, setSemesterDues, setCarriedForward, setPendingFromLastMonth,
-    addFine, updateFine, deleteFine,
+  }), [clubId, storageKey, isPresident, actor, ownMember, loading, loadError, members, months, payments, visibleFines, expenses, activity, clubProfile, updateClubProfile, saveStatus, toasts, lastDeleted,
+    addMember, updateMember, deleteMember, setSemesterDues, schedule, updateSemesterReset, setCarriedForward, setPendingFromLastMonth,
+    saveFines, updateFine, deleteFines, attendanceRecords, recordAttendance, removeAttendance, fineSettings, updateFineSettings,
     addExpense, updateExpense, deleteExpense, undoLastDelete, exportBackup, importBackup, pushToast])
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>

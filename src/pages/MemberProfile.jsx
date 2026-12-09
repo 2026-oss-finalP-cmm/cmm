@@ -1,47 +1,63 @@
+import { memberStatusLabels } from '../features/members/memberStatus'
 import { useMemo, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Phone, Calendar, Wallet, Receipt, Pencil, Trash2, Power } from 'lucide-react'
+import { ArrowLeft, Phone, Calendar, Wallet, Receipt, Pencil, Trash2, Play, Power, GraduationCap } from 'lucide-react'
 import { useData } from '../context/DataContext'
-import { formatCurrency, formatDate } from '../utils/format'
-import { monthLabel } from '../utils/month'
-import { currentSemester } from '../utils/semester'
-import { paymentStatus } from '../utils/finance'
+import { formatCurrency, formatDate, formatPhoneNumber } from '../utils/format'
+import { format } from 'date-fns'
+import FinePaymentButtons from '../features/fines/FinePaymentButtons'
 import StatusPill from '../components/StatusPill'
 import Sheet from '../components/Sheet'
 import MemberForm from '../features/members/MemberForm'
-import ConfirmDialog from '../components/ConfirmDialog'
+import ExpelMemberDialog from '../features/members/ExpelMemberDialog'
 import EmptyState from '../components/EmptyState'
+import { attendanceCounts } from '../features/fines/fineSettings'
+
+const statusIcons = { active: Play, inactive: Power, graduated: GraduationCap }
 
 export default function MemberProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { members, payments, fines, updateMember, deleteMember } = useData()
+  const { members, fines, attendanceRecords, schedule, updateFine, updateMember, deleteMember, pushToast, isPresident, ownMember } = useData()
   const [editOpen, setEditOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [changingStatus, setChangingStatus] = useState(false)
 
+  const attendance = useMemo(() => attendanceCounts(attendanceRecords).get(id), [attendanceRecords, id])
   const member = members.find((m) => m.id === id)
-  const memberPayments = useMemo(() => payments.filter((p) => p.memberId === id).sort((a, b) => b.monthId.localeCompare(a.monthId)), [payments, id])
   const memberFines = useMemo(() => fines.filter((f) => f.memberId === id).sort((a, b) => b.date.localeCompare(a.date)), [fines, id])
 
-  const totals = useMemo(() => {
-    const fee = Number(member?.defaultFee) || 0
-    const totalContrib = memberPayments.reduce((s, p) => s + (Number(p.amountPaid) || 0), 0)
-    const pendingAmount = memberPayments.reduce((s, p) => s + Math.max(0, fee - (Number(p.amountPaid) || 0)), 0)
-    const totalFines = memberFines.reduce((s, f) => s + f.amount, 0)
-    const pendingFines = memberFines.filter((f) => f.status !== 'paid').reduce((s, f) => s + f.amount, 0)
-    return { totalContrib, pendingAmount, totalFines, pendingFines }
-  }, [memberPayments, memberFines, member])
-
   if (!member) {
-    return <EmptyState title="Member not found" message="This member may have been removed." action={<button onClick={() => navigate('/members')} className="btn-primary px-5">Back to Members</button>} />
+    return <EmptyState title="Member not found" message="This member may have been removed." action={<button onClick={() => navigate('../members')} className="btn-primary px-5">Back to Members</button>} />
   }
 
-  const semester = currentSemester()
-  const duesLabel = member.semesterDues?.[semester.id] === 'paid' ? '납부' : '비납부'
+  const canViewFines = isPresident || ownMember?.id === id
+  const semester = schedule.current
+
+  async function changeMemberStatus(status) {
+    if (changingStatus) return
+    setChangingStatus(true)
+    try {
+      await updateMember(member.id, { status })
+    } catch {
+      pushToast('멤버 상태를 저장하지 못했습니다.', 'danger')
+    } finally {
+      setChangingStatus(false)
+    }
+  }
+
+  async function changeFineStatus(fine, status) {
+    try {
+      await updateFine(fine.id, { status, datePaid: status === 'paid' ? format(new Date(), 'yyyy-MM-dd') : '' })
+    } catch {
+      pushToast('납부 상태를 저장하지 못했습니다.', 'danger')
+    }
+  }
+  const duesLabel = member.semesterDues?.[semester.id] === 'paid' ? '납부' : '미납부'
 
   return (
     <div className="space-y-5">
-      <button onClick={() => navigate('/members')} className="flex items-center gap-1.5 text-sm font-medium text-ink-600 dark:text-cloud-200">
+      <button onClick={() => navigate('../members')} className="flex items-center gap-1.5 text-sm font-medium text-ink-600 dark:text-cloud-200">
         <ArrowLeft size={16} /> Back
       </button>
 
@@ -58,80 +74,79 @@ export default function MemberProfile() {
           <dl className="mt-2 grid gap-2 text-xs text-ink-600 dark:text-cloud-200 sm:grid-cols-2">
             <div className="flex items-center gap-1.5"><dt>별명</dt><dd>{member.nickname || '미입력'}</dd></div>
             <div className="flex items-center gap-1.5"><Calendar size={13} aria-hidden="true" /><dt>생일</dt><dd>{member.birthDate || '미입력'}</dd></div>
-            <div className="flex items-center gap-1.5"><Phone size={13} aria-hidden="true" /><dt>전화번호</dt><dd>{member.phone || '미입력'}</dd></div>
-            <div className="flex items-center gap-1.5"><Wallet size={13} aria-hidden="true" /><dt>{semester.label} 회비</dt><dd>{duesLabel}</dd></div>
+            <div className="flex items-center gap-1.5"><Phone size={13} aria-hidden="true" /><dt>전화번호</dt><dd>{formatPhoneNumber(member.phone) || '미입력'}</dd></div>
+            {(isPresident || ownMember?.id === id) && member.status === 'active' && <div className="flex items-center gap-1.5"><Wallet size={13} aria-hidden="true" /><dt>이번 학기 회비</dt><dd>{duesLabel}</dd></div>}
           </dl>
           {member.notes && <p className="text-sm text-ink-600 dark:text-cloud-200 mt-2">{member.notes}</p>}
         </div>
       </div>
 
-      <div className="flex gap-2">
-        <button onClick={() => setEditOpen(true)} className="btn-secondary flex-1 flex items-center justify-center gap-2"><Pencil size={16} /> Edit</button>
-        <button onClick={() => updateMember(member.id, { status: member.status === 'active' ? 'inactive' : 'active' })} className="btn-secondary flex-1 flex items-center justify-center gap-2">
-          <Power size={16} /> {member.status === 'active' ? 'Mark Inactive' : 'Mark Active'}
+      {isPresident && <div className="flex flex-wrap gap-2">
+        <button onClick={() => setEditOpen(true)} className="btn-secondary flex-1 flex items-center justify-center gap-2"><Pencil size={16} aria-hidden="true" /> 편집하기</button>
+        {Object.entries(memberStatusLabels).filter(([status]) => status !== member.status).map(([status, label]) => {
+          const Icon = statusIcons[status]
+          return (
+            <button key={status} type="button" disabled={changingStatus} onClick={() => changeMemberStatus(status)}
+              className="btn-secondary flex flex-1 items-center justify-center gap-2 whitespace-nowrap px-3 disabled:opacity-60">
+              <Icon size={16} aria-hidden="true" /> {label}로 변경
+            </button>
+          )
+        })}
+        {member.status === 'graduated' && (
+          <button type="button" disabled={changingStatus}
+            onClick={() => changeMemberStatus(member.statusBeforeGraduation === 'active' ? 'active' : 'inactive')}
+            className="btn-secondary flex flex-1 items-center justify-center gap-2 whitespace-nowrap px-3 disabled:opacity-60">
+            <GraduationCap size={16} aria-hidden="true" /> 졸업 전환 취소
+          </button>
+        )}
+        <button type="button" onClick={() => setConfirmOpen(true)}
+          className="flex shrink-0 items-center gap-2 rounded-2xl bg-rose-500/10 px-3.5 py-3 text-sm font-semibold text-rose-600 dark:text-rose-400">
+          <Trash2 size={18} aria-hidden="true" /> 제명하기
         </button>
-        <button onClick={() => setConfirmOpen(true)} className="p-3.5 rounded-2xl bg-rose-500/10 text-rose-500"><Trash2 size={18} /></button>
-      </div>
+      </div>}
 
       <div className="grid grid-cols-2 gap-3">
-        <MiniStat label="Total Contributions" value={formatCurrency(totals.totalContrib)} tone="green" />
-        <MiniStat label="Pending Amount" value={formatCurrency(totals.pendingAmount)} tone="amber" />
-        <MiniStat label="Total Fines" value={formatCurrency(totals.totalFines)} tone="navy" />
-        <MiniStat label="Pending Fines" value={formatCurrency(totals.pendingFines)} tone="rose" />
+        <MiniStat label="정모 불참 횟수" value={`${attendance?.absences ?? 0}회`} tone="amber" />
+        {canViewFines && <MiniStat label="벌금 횟수" value={`${memberFines.length}회`} tone="rose" />}
       </div>
 
-      <div className="card">
-        <h3 className="font-display font-bold text-ink-900 dark:text-white mb-3 flex items-center gap-2"><Wallet size={17} /> 이전 납부 기록</h3>
-        {memberPayments.length === 0 ? <p className="text-sm text-ink-400 py-4 text-center">No payment records yet.</p> : (
-          <ul className="divide-y divide-cloud-100 dark:divide-white/5">
-            {memberPayments.map((p) => (
-              <li key={p.id} className="py-3 flex items-center justify-between">
-                <span className="text-sm font-medium text-ink-900 dark:text-white">{monthLabel(p.monthId)}</span>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm text-ink-600 dark:text-cloud-200">{formatCurrency(p.amountPaid)} / {formatCurrency(member.defaultFee)}</span>
-                  <StatusPill status={paymentStatus(member.defaultFee, p.amountPaid)} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className="card">
-        <h3 className="font-display font-bold text-ink-900 dark:text-white mb-3 flex items-center gap-2"><Receipt size={17} /> Fine History</h3>
-        {memberFines.length === 0 ? <p className="text-sm text-ink-400 py-4 text-center">No fines recorded.</p> : (
+      {canViewFines && <div className="card">
+        <h3 className="mb-3 flex items-center gap-2 font-display font-bold"><Receipt size={16} aria-hidden="true" /> 벌금 납부 기록</h3>
+        {memberFines.length === 0 ? <p className="text-sm text-ink-400 py-4 text-center">벌금 납부 기록이 없습니다.</p> : (
           <ul className="divide-y divide-cloud-100 dark:divide-white/5">
             {memberFines.map((f) => (
-              <li key={f.id} className="py-3 flex items-center justify-between gap-2">
+              <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-ink-900 dark:text-white truncate">{f.reason}</p>
                   <p className="text-xs text-ink-400">{formatDate(f.date)}</p>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-sm font-semibold text-ink-900 dark:text-white">{formatCurrency(f.amount)}</span>
-                  <StatusPill status={f.status} />
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-sm font-semibold text-ink-900 dark:text-white">{formatCurrency(f.amount)}원</span>
+                  {isPresident ? <FinePaymentButtons fine={{ ...f, memberName: member.name }} onChange={changeFineStatus} />
+                    : <span className="text-sm">{f.status === 'paid' ? '납부' : '미납'}</span>}
                 </div>
               </li>
             ))}
           </ul>
         )}
-      </div>
+      </div>}
 
-      <Sheet open={editOpen} onClose={() => setEditOpen(false)} title="회원 정보 수정">
+      {isPresident && <Sheet open={editOpen} onClose={() => setEditOpen(false)} title="회원 정보 수정">
         <MemberForm member={member} onDone={() => setEditOpen(false)} />
-      </Sheet>
-      <ConfirmDialog
-        open={confirmOpen} title="Delete this member?"
-        message="This permanently removes the member along with their payment and fine history. This can be undone right after with the Undo option."
-        onCancel={() => setConfirmOpen(false)}
-        onConfirm={async () => { await deleteMember(member.id); setConfirmOpen(false); navigate('/members') }}
-      />
+      </Sheet>}
+      {isPresident && confirmOpen && (
+        <ExpelMemberDialog onCancel={() => setConfirmOpen(false)} onConfirm={async () => {
+          await deleteMember(member.id)
+          setConfirmOpen(false)
+          navigate('../members')
+        }} />
+      )}
     </div>
   )
 }
 
 function MiniStat({ label, value, tone }) {
-  const tones = { green: 'text-emerald-600', amber: 'text-amber-600', rose: 'text-rose-600', navy: 'text-blue-600' }
+  const tones = { amber: 'text-amber-600', rose: 'text-rose-600' }
   return (
     <div className="card">
       <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">{label}</p>

@@ -7,6 +7,7 @@ import WeatherCard from '../features/clubs/WeatherCard'
 import KakaoMap from '../features/clubs/KakaoMap'
 import { useAuth } from '../context/AuthContext'
 import { clubColor } from '../utils/clubColor'
+import { clubRole, managementPath } from '../features/management/clubAccess'
 
 // /clubs/:id : 동아리 페이지
 // 소개, 기본 정보, 모집 정보, 활동 소식, 활동 장소(카카오맵), 날씨(Open-Meteo)
@@ -47,8 +48,7 @@ export default function ClubDetail() {
   }
 
   const status = getRecruitStatus(club) // 지원하기 버튼을 보여 줄지 결정 (open일 때만)
-  // 로그인한 학생의 clubIds에 이 동아리가 있으면 '내 동아리' 표시
-  const isMine = (user?.clubIds || []).includes(String(club.id))
+  const isMine = Boolean(clubRole(user, club.id))
   const color = clubColor(club.category)
 
   return (
@@ -70,7 +70,12 @@ export default function ClubDetail() {
         <div className="sm:text-right shrink-0">
           <RecruitBadge club={club} />
           <div className="mt-2">
-            {status.state === 'open' && club.applyUrl ? (
+            {isMine ? (
+              <Link to={managementPath(club.id)}
+                className="inline-block bg-hgu-blue hover:bg-hgu-blue-dark text-white text-sm font-semibold rounded-md px-5 py-2.5">
+                관리 창 열기
+              </Link>
+            ) : status.state === 'open' && club.applyUrl ? (
               <a href={club.applyUrl} target="_blank" rel="noreferrer"
                 className="inline-block bg-hgu-blue hover:bg-hgu-blue-dark text-white text-sm font-semibold rounded-md px-5 py-2.5">
                 지원하기

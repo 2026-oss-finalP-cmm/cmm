@@ -1,7 +1,7 @@
 import { openDB } from 'idb'
 
 const DB_NAME = 'makki-club-db'
-const DB_VERSION = 3
+const DB_VERSION = 4
 
 export const STORES = {
   members: 'members',
@@ -12,14 +12,16 @@ export const STORES = {
   activity: 'activity',
   boardPosts: 'boardPosts',
   attendance: 'attendance',
+  clubEvents: 'clubEvents',
   meta: 'meta',
 }
 
-let dbPromise = null
+const databases = new Map()
 
-export function getDB() {
-  if (!dbPromise) {
-    dbPromise = openDB(DB_NAME, DB_VERSION, {
+export function getDB(storageKey) {
+  const name = storageKey ? `${DB_NAME}:${storageKey}` : DB_NAME
+  if (!databases.has(name)) {
+    const dbPromise = openDB(name, DB_VERSION, {
       upgrade(db) {
         if (!db.objectStoreNames.contains(STORES.members)) {
           db.createObjectStore(STORES.members, { keyPath: 'id' })
@@ -50,52 +52,59 @@ export function getDB() {
         if (!db.objectStoreNames.contains(STORES.attendance)) {
           db.createObjectStore(STORES.attendance, { keyPath: 'date' })
         }
+        if (!db.objectStoreNames.contains(STORES.clubEvents)) {
+          db.createObjectStore(STORES.clubEvents, { keyPath: 'id' })
+        }
         if (!db.objectStoreNames.contains(STORES.meta)) {
           db.createObjectStore(STORES.meta, { keyPath: 'key' })
         }
       },
+    }).catch((error) => {
+      databases.delete(name)
+      throw error
     })
+    databases.set(name, dbPromise)
   }
-  return dbPromise
+  return databases.get(name)
 }
 
-export async function getAll(store) {
-  const db = await getDB()
+export async function getAll(store, storageKey) {
+  const db = await getDB(storageKey)
   return db.getAll(store)
 }
 
-export async function put(store, value) {
-  const db = await getDB()
+export async function put(store, value, storageKey) {
+  const db = await getDB(storageKey)
   return db.put(store, value)
 }
 
-export async function bulkPut(store, values) {
-  const db = await getDB()
+export async function bulkPut(store, values, storageKey) {
+  const db = await getDB(storageKey)
   const tx = db.transaction(store, 'readwrite')
   await Promise.all(values.map((v) => tx.store.put(v)))
   await tx.done
 }
 
-export async function remove(store, id) {
-  const db = await getDB()
+export async function remove(store, id, storageKey) {
+  const db = await getDB(storageKey)
   return db.delete(store, id)
 }
 
-export async function getByIndex(store, index, value) {
-  const db = await getDB()
+export async function getByIndex(store, index, value, storageKey) {
+  const db = await getDB(storageKey)
   return db.getAllFromIndex(store, index, value)
 }
 
-export async function clearAll() {
-  const db = await getDB()
+export async function clearAll(storageKey) {
+  const db = await getDB(storageKey)
   const names = Object.values(STORES)
   const tx = db.transaction(names, 'readwrite')
   await Promise.all(names.map((n) => tx.objectStore(n).clear()))
   await tx.done
 }
 
-export async function exportAllData() {
-  const db = await getDB()
+export async function exportAllData(storageKey) {
+  const db = await getDB(storageKey)
   const names = Object.values(STORES)
   const data = {}
   for (const n of names) {
@@ -106,14 +115,12 @@ export async function exportAllData() {
   return data
 }
 
-export async function importAllData(data) {
-  await clearAll()
-  const db = await getDB()
-  for (const store of Object.values(STORES)) {
-    if (Array.isArray(data[store]) && data[store].length) {
-      const tx = db.transaction(store, 'readwrite')
-      await Promise.all(data[store].map((v) => tx.store.put(v)))
-      await tx.done
-    }
-  }
+export async function importAllData(data, storageKey) {
+  const db = await getDB(storageKey)
+  const tx = db.transaction(Object.values(STORES), 'readwrite')
+  await Promise.all([...Object.values(STORES).map(async (name) => {
+    const store = tx.objectStore(name)
+    await store.clear()
+    if (Array.isArray(data[name])) await Promise.all(data[name].map((record) => store.put(record)))
+  }), tx.done])
 }

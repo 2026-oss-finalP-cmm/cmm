@@ -26,7 +26,7 @@ export default function Settings() {
         <ShieldCheck size={20} className="text-emerald-500 shrink-0 mt-0.5" />
         <div>
           <p className="font-semibold text-sm text-ink-900 dark:text-white">Private & Offline</p>
-          <p className="text-xs text-ink-400 mt-0.5">All club data is stored only on this device using IndexedDB. Nothing is sent to a server. Use Backup & Restore to move data to another phone or computer.</p>
+          <p className="text-xs text-ink-400 mt-0.5">All club data is stored only on this device using IndexedDB. Nothing is sent to a server.</p>
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { formatMonthDay } from '../../utils/format'
 import { createComment, deleteComment, editComment } from './boardRepository'
+import { canDeleteEntry } from './boardPermissions'
 
 export default function PostComments({ post, author, onChange }) {
   const [draft, setDraft] = useState('')
@@ -33,17 +34,17 @@ export default function PostComments({ post, author, onChange }) {
         <div key={comment.id} className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-ink-400">
             <span>{comment.authorName} · {formatMonthDay(comment.createdAt)}{comment.updatedAt && ' · 수정됨'}</span>
-            {author?.id === comment.authorId && (
-              <>
+            {author.id === comment.authorId && (
                 <button type="button" disabled={busy} className="text-blue-600" onClick={() => {
                   setDeleting(null)
                   setEditing({ id: comment.id, body: comment.body })
                 }}>수정</button>
+            )}
+            {canDeleteEntry(author, comment) && (
                 <button type="button" disabled={busy} className="text-rose-600" onClick={() => {
                   setEditing(null)
                   setDeleting(comment.id)
                 }}>삭제</button>
-              </>
             )}
           </div>
           {editing?.id === comment.id ? (
