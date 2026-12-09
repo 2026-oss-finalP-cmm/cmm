@@ -1,0 +1,55 @@
+[
+  {
+    "id": "u1",
+    "studentId": "22300133",
+    "name": "김학생",
+    "password": "1234",
+    "role": "student",
+    "clubIds": [
+      "35"
+    ],
+    "clubRoles": {}
+  },
+  {
+    "id": "u2",
+    "studentId": "22500101",
+    "name": "이신입",
+    "password": "1234",
+    "role": "student",
+    "clubIds": [],
+    "clubRoles": {}
+  },
+  {
+    "id": "u3",
+    "studentId": "22400202",
+    "name": "정부원",
+    "password": "1234",
+    "role": "student",
+    "clubIds": [
+      "37"
+    ],
+    "clubRoles": {}
+  },
+  {
+    "id": "u4",
+    "studentId": "22100001",
+    "name": "박회장",
+    "password": "1234",
+    "role": "admin",
+    "clubIds": [
+      "6"
+    ],
+    "clubRoles": {}
+  },
+  {
+    "id": "u5",
+    "studentId": "22200002",
+    "name": "최회장",
+    "password": "1234",
+    "role": "admin",
+    "clubIds": [
+      "47"
+    ],
+    "clubRoles": {}
+  }
+]

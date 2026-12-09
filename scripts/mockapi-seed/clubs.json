@@ -1,0 +1,1273 @@
+[
+  {
+    "id": "1",
+    "name": "갓스펠로우",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "힙합으로 찬양하는 동아리",
+    "description": "직접 쓴 곡으로 스트릿 공연, 자체 공연, 축제 공연을 하고, 방학에는 MNT 소속으로 단기 선교를 갑니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-29",
+    "recruitEnd": "2026-12-13",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "1",
+        "title": "스트릿 공연",
+        "content": "",
+        "date": "2026-11-27"
+      },
+      {
+        "id": "2",
+        "title": "자체 공연 준비 시작",
+        "content": "",
+        "date": "2026-10-30"
+      }
+    ]
+  },
+  {
+    "id": "2",
+    "name": "꾼들",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "1995년 개교 때부터 이어진 연극 동아리",
+    "description": "연출·배우팀, 무대팀, 미술팀, 홍보마케팅팀이 함께 한 편의 연극을 만듭니다. 매 학기 정기 공연을 올립니다.",
+    "place": "학관 공연장",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-04",
+    "recruitEnd": "2026-12-16",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "3",
+        "title": "정기 공연",
+        "content": "",
+        "date": "2026-11-30"
+      },
+      {
+        "id": "4",
+        "title": "오디션",
+        "content": "",
+        "date": "2026-10-10"
+      }
+    ]
+  },
+  {
+    "id": "3",
+    "name": "두나미스",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "남성 중창으로 찬양하는 동아리",
+    "description": "중창, 아카펠라, 흑인영가, CCM 등 다양한 장르를 부릅니다. 축제 공연과 1년에 한 번 두나미스 콘서트를 엽니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 2회 정기모임",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-12",
+    "recruitEnd": "2026-12-26",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "5",
+        "title": "두나미스 콘서트",
+        "content": "",
+        "date": "2026-11-19"
+      }
+    ]
+  },
+  {
+    "id": "4",
+    "name": "레버리",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "클래식 기타 동아리",
+    "description": "1학기에는 라이브 카페, 2학기에는 자체 공연을 엽니다. 기타를 처음 쳐 보는 사람도 함께할 수 있습니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 3회 정기모임",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-09",
+    "recruitEnd": "2026-11-23",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "6",
+        "title": "자체 공연",
+        "content": "",
+        "date": "2026-11-24"
+      },
+      {
+        "id": "7",
+        "title": "라이브 카페",
+        "content": "",
+        "date": "2026-08-11"
+      }
+    ]
+  },
+  {
+    "id": "5",
+    "name": "리퀴드",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "음악으로 나누고 선교하는 밴드",
+    "description": "길거리 공연, 자체 공연, 축제 공연을 하고 MNT 소속으로 매년 겨울 태국 단기 선교를 갑니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 1회 정기모임",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-17",
+    "recruitEnd": "2026-12-31",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "8",
+        "title": "길거리 공연",
+        "content": "",
+        "date": "2026-11-14"
+      }
+    ]
+  },
+  {
+    "id": "6",
+    "name": "미르",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "한동대 유일의 락 밴드",
+    "description": "락, R&B, 힙합, 재즈, OST 등 장르를 가리지 않고 연주합니다. 1학기 스트릿 공연, 2학기 학관 자체 공연을 합니다.",
+    "place": "학관 공연장",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "매주 수요일 20:00",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-02",
+    "recruitEnd": "2026-12-12",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "9",
+        "title": "2학기 자체 공연",
+        "content": "",
+        "date": "2026-12-03"
+      },
+      {
+        "id": "10",
+        "title": "커버 영상 업로드",
+        "content": "",
+        "date": "2026-11-21"
+      },
+      {
+        "id": "11",
+        "title": "스트릿 공연",
+        "content": "",
+        "date": "2026-09-30"
+      }
+    ]
+  },
+  {
+    "id": "7",
+    "name": "소울",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "수어 동아리",
+    "description": "농아인에게 한글을 가르치고 농아인 자녀의 학업 멘토를 합니다. 수화 공연으로 농인을 알리는 활동도 합니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-07",
+    "recruitEnd": "2026-12-21",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "12",
+        "title": "수화 공연",
+        "content": "",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  {
+    "id": "8",
+    "name": "어메이징 스토리",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "연극으로 예배하는 동아리",
+    "description": "매 학기 코미디, 드라마, 스릴러 등 다양한 장르의 연극을 올리고, MNT 소속으로 무언극 공연 사역을 합니다.",
+    "place": "학관 공연장",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-21",
+    "recruitEnd": "2027-01-04",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "13",
+        "title": "정기 공연",
+        "content": "",
+        "date": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "9",
+    "name": "즉흥적 새벽 두시",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "재즈·어쿠스틱 밴드 (즉새두)",
+    "description": "매 학기 길거리 공연과 자체 공연을 하고 재즈, 가요, 팝 등을 커버합니다. 잼(Jamming)을 중요하게 생각합니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-10-30",
+    "recruitEnd": "2026-11-13",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "14",
+        "title": "길거리 공연",
+        "content": "",
+        "date": "2026-12-01"
+      },
+      {
+        "id": "15",
+        "title": "커버 영상 업로드",
+        "content": "",
+        "date": "2026-11-09"
+      }
+    ]
+  },
+  {
+    "id": "10",
+    "name": "피치파이프",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "아카펠라 찬양 동아리",
+    "description": "1995년부터 학교 행사와 지역 교회에서 아카펠라로 찬양해 왔습니다. 정기모임은 예배 후 아카펠라 연습으로 진행합니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 2회 정기모임",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-08",
+    "recruitEnd": "2026-12-18",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "16",
+        "title": "교회 찬양 사역",
+        "content": "",
+        "date": "2026-11-29"
+      }
+    ]
+  },
+  {
+    "id": "11",
+    "name": "하향",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "한국무용 동아리",
+    "description": "한국무용으로 예배하는 동아리로, MNT 소속으로 매년 겨울 태국 선교를 갑니다. 일주일에 4~5번 연습합니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 4~5회 연습",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-29",
+    "recruitEnd": "2027-01-12",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "17",
+        "title": "지역 교회 공연",
+        "content": "",
+        "date": "2026-11-23"
+      }
+    ]
+  },
+  {
+    "id": "12",
+    "name": "한동대학교 응원단",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "액션 치어리딩 응원단",
+    "description": "사랑의마라톤, 한동컵 등 학교 행사에서 응원 공연을 하고 포항 지역 행사에서도 응원합니다.",
+    "place": "체육관",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-27",
+    "recruitEnd": "2026-12-11",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "18",
+        "title": "한동컵 응원 공연",
+        "content": "",
+        "date": "2026-11-17"
+      }
+    ]
+  },
+  {
+    "id": "13",
+    "name": "한동 오케스트라",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "교내 유일의 교향악단",
+    "description": "관악 동아리와 현악 동아리가 합쳐 만든 오케스트라입니다. 학기마다 공연과 버스킹을 하고 2학기 말 정기 공연을 엽니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-14",
+    "recruitEnd": "2026-12-28",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "19",
+        "title": "정기 공연 리허설",
+        "content": "",
+        "date": "2026-12-05"
+      },
+      {
+        "id": "20",
+        "title": "버스킹",
+        "content": "",
+        "date": "2026-11-04"
+      }
+    ]
+  },
+  {
+    "id": "14",
+    "name": "한풍",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "사물놀이 동아리",
+    "description": "웃다리, 열두발, 버나, 북춤, 판굿 등으로 매년 정기 공연을 하고 겨울에는 태국 사역을 갑니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-10-20",
+    "recruitEnd": "2026-11-03",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "21",
+        "title": "정기 공연",
+        "content": "",
+        "date": "2026-11-13"
+      }
+    ]
+  },
+  {
+    "id": "15",
+    "name": "Ammission",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "힙합 동아리",
+    "description": "힙합 공연을 하는 동아리입니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-06",
+    "recruitEnd": "2026-12-20",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": []
+  },
+  {
+    "id": "16",
+    "name": "G.O. (Great Order)",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "워십 댄스 동아리 (지오)",
+    "description": "예배로 시작해 워십 댄스를 배우고, 방학에는 국내외로 선교를 갑니다. 필수 4학기입니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "월, 목 20:00 ~ 22:00",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-24",
+    "recruitEnd": "2027-01-07",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "22",
+        "title": "방학 선교 준비 모임",
+        "content": "",
+        "date": "2026-12-04"
+      }
+    ]
+  },
+  {
+    "id": "17",
+    "name": "MIC (Motion In Christ)",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "힙합 댄스 사역 동아리",
+    "description": "힙합, 왁킹, 락킹, 하우스 등 다양한 장르의 춤으로 공연하고 전국 청소년 사역을 합니다. 필수 4학기입니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 1회 정기모임",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-01",
+    "recruitEnd": "2026-12-15",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "23",
+        "title": "축제 공연",
+        "content": "",
+        "date": "2026-11-20"
+      },
+      {
+        "id": "24",
+        "title": "스트릿 공연",
+        "content": "",
+        "date": "2026-10-25"
+      }
+    ]
+  },
+  {
+    "id": "18",
+    "name": "NEO",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "작사·작곡 동아리",
+    "description": "2001년에 만들어졌고 정기 공연, 축제 공연, NEO 카페로 직접 만든 곡을 들려줍니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "매주 월요일 19:00",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-19",
+    "recruitEnd": "2026-12-03",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "25",
+        "title": "NEO 카페",
+        "content": "",
+        "date": "2026-11-26"
+      }
+    ]
+  },
+  {
+    "id": "19",
+    "name": "Zizzy",
+    "category": "공연",
+    "type": "중앙동아리",
+    "intro": "K-pop 댄스 동아리",
+    "description": "1995년부터 활동한 K-pop 댄스 동아리입니다. 스트릿 공연, 자체 공연, 축제, 한스트 무대에 섭니다. 필수 4학기입니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-03",
+    "recruitEnd": "2026-12-17",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "26",
+        "title": "자체 공연",
+        "content": "",
+        "date": "2026-12-02"
+      },
+      {
+        "id": "27",
+        "title": "축제 무대",
+        "content": "",
+        "date": "2026-10-20"
+      }
+    ]
+  },
+  {
+    "id": "20",
+    "name": "CANVAS",
+    "category": "전시",
+    "type": "중앙동아리",
+    "intro": "미술 동아리",
+    "description": "매주 정모 때 아이디어를 나누며 작품을 만들고 정기적으로 전시회를 엽니다. 활동은 3학기 필수입니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 1회 정기모임",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-05",
+    "recruitEnd": "2026-12-19",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "28",
+        "title": "정기 전시회",
+        "content": "",
+        "date": "2026-11-29"
+      }
+    ]
+  },
+  {
+    "id": "21",
+    "name": "HAC",
+    "category": "전시",
+    "type": "중앙동아리",
+    "intro": "애니메이션·서브컬처 동아리",
+    "description": "만화책, 보드게임, 피규어가 가득한 동아리방에서 만화와 애니메이션을 즐기는 동아리입니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "상시 (동아리방 개방)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-10-10",
+    "recruitEnd": "2026-10-24",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "29",
+        "title": "상영회",
+        "content": "",
+        "date": "2026-11-22"
+      }
+    ]
+  },
+  {
+    "id": "22",
+    "name": "VAM",
+    "category": "전시",
+    "type": "중앙동아리",
+    "intro": "사진 동아리",
+    "description": "1995년부터 활동한 사진 동아리입니다. 함께 출사를 가고, 매 학기 정기 전시회를 열고, 복지기관 사진 봉사도 합니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 1회 정기모임",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-11",
+    "recruitEnd": "2026-12-23",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "30",
+        "title": "정기 사진 전시회",
+        "content": "",
+        "date": "2026-11-30"
+      },
+      {
+        "id": "31",
+        "title": "출사",
+        "content": "",
+        "date": "2026-11-11"
+      }
+    ]
+  },
+  {
+    "id": "23",
+    "name": "비전선교단",
+    "category": "종교",
+    "type": "중앙동아리",
+    "intro": "초교파 해외선교 단체",
+    "description": "훈련과 모임을 통해 선교 비전을 나누고 신앙이 함께 자라도록 돕는 동아리입니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-30",
+    "recruitEnd": "2026-12-14",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "32",
+        "title": "선교 훈련 모임",
+        "content": "",
+        "date": "2026-11-27"
+      }
+    ]
+  },
+  {
+    "id": "24",
+    "name": "오르",
+    "category": "종교",
+    "type": "중앙동아리",
+    "intro": "이스라엘 중보기도 동아리",
+    "description": "기도모임, 이스라엘 관련 스터디, 샤밧 예배를 하고 겨울방학에는 이스라엘 비전트립을 갑니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-19",
+    "recruitEnd": "2027-01-02",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "33",
+        "title": "비전트립 준비 모임",
+        "content": "",
+        "date": "2026-11-19"
+      }
+    ]
+  },
+  {
+    "id": "25",
+    "name": "B2B",
+    "category": "종교",
+    "type": "중앙동아리",
+    "intro": "성경 암송 동아리 (Back to the Bible)",
+    "description": "한 학기 동안 성경의 핵심 주제를 함께 암송하고 말씀대로 살아가는 훈련을 합니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-24",
+    "recruitEnd": "2026-12-08",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "34",
+        "title": "암송 발표회",
+        "content": "",
+        "date": "2026-11-24"
+      }
+    ]
+  },
+  {
+    "id": "26",
+    "name": "CCC",
+    "category": "종교",
+    "type": "중앙동아리",
+    "intro": "한동 CCC",
+    "description": "선배가 멘토가 되는 순모임과 QT 나눔 등으로 신앙을 함께 훈련합니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-07",
+    "recruitEnd": "2026-12-21",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "35",
+        "title": "순모임",
+        "content": "",
+        "date": "2026-12-06"
+      }
+    ]
+  },
+  {
+    "id": "27",
+    "name": "SFC",
+    "category": "종교",
+    "type": "중앙동아리",
+    "intro": "학생신앙운동",
+    "description": "큰 모임, 작은 모임, 기도회, 개혁주의 아카데미 모임을 합니다. 2000년에 시작했습니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2027-01-03",
+    "recruitEnd": "2027-01-17",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "36",
+        "title": "모닥불 기도회",
+        "content": "",
+        "date": "2026-11-15"
+      }
+    ]
+  },
+  {
+    "id": "28",
+    "name": "그랜드슬램",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "테니스 동아리",
+    "description": "매주 수요일 정모로 실력을 키우고 초보자 훈련도 따로 합니다. 포항공대 교류전과 대학 테니스 대회에도 나갑니다.",
+    "place": "테니스장",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "매주 수요일 저녁",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-28",
+    "recruitEnd": "2026-12-12",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "37",
+        "title": "포항공대 교류전",
+        "content": "",
+        "date": "2026-11-23"
+      }
+    ]
+  },
+  {
+    "id": "29",
+    "name": "삼손",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "헬스 동아리 (SAMSON)",
+    "description": "운동을 좋아하는 사람들이 모여 함께 헬스와 여러 운동을 하는 동아리입니다.",
+    "place": "헬스장",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-06",
+    "recruitEnd": "2026-12-16",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "38",
+        "title": "3대 기록 측정",
+        "content": "",
+        "date": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "30",
+    "name": "스윕",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "주짓수 동아리 (SWEEP)",
+    "description": "주 3회 정모로 기초 낙법부터 배우고, 인근 도장과 교류하며 매 학기 주짓수 대회에 나갑니다.",
+    "place": "체육관",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 3회 정기모임",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-16",
+    "recruitEnd": "2026-12-30",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "39",
+        "title": "주짓수 대회 참가",
+        "content": "",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  {
+    "id": "31",
+    "name": "차요차요",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "여자 풋살 동아리",
+    "description": "패스, 드리블, 슈팅 훈련과 실전 경기를 하고 매 학기 외부 풋살팀과 교류전을 합니다.",
+    "place": "풋살장",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "월, 목 20:00 ~ 22:00",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-30",
+    "recruitEnd": "2026-12-14",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "40",
+        "title": "외부 팀 교류전",
+        "content": "",
+        "date": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "32",
+    "name": "천풍해세",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "태권도 동아리",
+    "description": "주 2회 이상 수련하고 방학에는 합숙도 합니다. 운동 동아리 중 유일하게 시범 공연을 합니다.",
+    "place": "체육관",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 2회 이상",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-13",
+    "recruitEnd": "2026-12-27",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "41",
+        "title": "태권도 시범 공연",
+        "content": "",
+        "date": "2026-11-18"
+      }
+    ]
+  },
+  {
+    "id": "33",
+    "name": "한검",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "검도 동아리",
+    "description": "함께 운동하며 체력과 집중력을 기르는 검도 동아리입니다.",
+    "place": "체육관",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-14",
+    "recruitEnd": "2026-11-28",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "42",
+        "title": "승단 심사",
+        "content": "",
+        "date": "2026-11-09"
+      }
+    ]
+  },
+  {
+    "id": "34",
+    "name": "한마지로",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "유도 동아리",
+    "description": "기초부터 유도를 배우고 지역대회와 전국 대학 동아리 대회에 나갈 수 있습니다.",
+    "place": "체육관",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-03",
+    "recruitEnd": "2026-12-17",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "43",
+        "title": "전국 대학 동아리 대회",
+        "content": "",
+        "date": "2026-11-21"
+      }
+    ]
+  },
+  {
+    "id": "35",
+    "name": "한방 스윙스",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "교내 유일의 야구 동아리",
+    "description": "교내 한방배 야구대회와 학부체육대회 발야구를 주관하고 외부 팀과 정기전을 합니다.",
+    "place": "대운동장",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-18",
+    "recruitEnd": "2027-01-01",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "44",
+        "title": "한방배 야구대회",
+        "content": "",
+        "date": "2026-11-12"
+      }
+    ]
+  },
+  {
+    "id": "36",
+    "name": "Holy Rams",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "미식축구 동아리",
+    "description": "2011년에 창단해 대구경북리그 1부에서 뛰고 있고 전국대회에도 도전합니다.",
+    "place": "대운동장",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-26",
+    "recruitEnd": "2026-12-10",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "45",
+        "title": "대구경북리그 경기",
+        "content": "",
+        "date": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "37",
+    "name": "H-MILAN",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "축구 동아리",
+    "description": "1996년부터 활동한 축구 동아리입니다. 교내 축구 대회 심판을 맡고 지역아동센터 아이들과 함께 공을 차는 봉사도 합니다.",
+    "place": "대운동장",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "화, 금 6~7교시",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-08",
+    "recruitEnd": "2026-12-20",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "46",
+        "title": "포항공대 교류전",
+        "content": "",
+        "date": "2026-11-26"
+      },
+      {
+        "id": "47",
+        "title": "슈퍼컵 심판",
+        "content": "",
+        "date": "2026-10-30"
+      }
+    ]
+  },
+  {
+    "id": "38",
+    "name": "Hoops",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "농구 동아리",
+    "description": "Hoops배와 HBL(한동 농구 리그), 학부체육대회를 주최하고 외부 대회와 친선 경기에 나갑니다.",
+    "place": "체육관",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-21",
+    "recruitEnd": "2026-12-05",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "48",
+        "title": "HBL 결승",
+        "content": "",
+        "date": "2026-12-03"
+      }
+    ]
+  },
+  {
+    "id": "39",
+    "name": "덜지니어스",
+    "category": "체육",
+    "type": "중앙동아리",
+    "intro": "보드게임 동아리",
+    "description": "매주 금요일 저녁 정모에서 다양한 보드게임을 하고, 학기 초와 축제 때 보드게임 카페를 엽니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "매주 금요일 20:00",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-04",
+    "recruitEnd": "2026-12-14",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "49",
+        "title": "보드게임 카페",
+        "content": "",
+        "date": "2026-11-29"
+      }
+    ]
+  },
+  {
+    "id": "40",
+    "name": "펜통",
+    "category": "학술",
+    "type": "중앙동아리",
+    "intro": "문예창작 동아리",
+    "description": "매주 글을 쓰고 서로 합평합니다. 전시회를 열거나 글을 모아 회지를 만듭니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "주 1회 정기모임",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-07",
+    "recruitEnd": "2026-12-21",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "50",
+        "title": "회지 발간",
+        "content": "",
+        "date": "2026-11-24"
+      }
+    ]
+  },
+  {
+    "id": "41",
+    "name": "DUDUS",
+    "category": "학술",
+    "type": "중앙동아리",
+    "intro": "창조과학 동아리",
+    "description": "창조과학을 함께 공부하고 토의한 내용을 미디어 콘텐츠로 만듭니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-27",
+    "recruitEnd": "2027-01-10",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "51",
+        "title": "스터디 발표",
+        "content": "",
+        "date": "2026-11-27"
+      }
+    ]
+  },
+  {
+    "id": "42",
+    "name": "청소년 자유학교",
+    "category": "봉사",
+    "type": "중앙동아리",
+    "intro": "청소년 검정고시 대안학교",
+    "description": "학업을 중단한 포항 지역 청소년이 검정고시를 통과하도록 한동대 학생들이 직접 가르칩니다.",
+    "place": "포항 시내 교실",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기 수업 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-29",
+    "recruitEnd": "2026-12-13",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "52",
+        "title": "검정고시 합격 축하 모임",
+        "content": "",
+        "date": "2026-11-19"
+      }
+    ]
+  },
+  {
+    "id": "43",
+    "name": "팔레트",
+    "category": "봉사",
+    "type": "중앙동아리",
+    "intro": "벽화 봉사 동아리",
+    "description": "포항 주거지에서 벽화를 그려 마을 분위기를 밝게 바꾸는 봉사를 합니다.",
+    "place": "포항 시내",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-15",
+    "recruitEnd": "2026-12-29",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "53",
+        "title": "벽화 봉사",
+        "content": "",
+        "date": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "44",
+    "name": "피스메이커",
+    "category": "봉사",
+    "type": "중앙동아리",
+    "intro": "아동 돌봄 봉사 동아리",
+    "description": "어려움을 겪는 포항 지역 아이들과 정서·창의 활동을 하며 함께 시간을 보냅니다.",
+    "place": "지역아동센터",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-02",
+    "recruitEnd": "2026-12-16",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "54",
+        "title": "아동센터 활동",
+        "content": "",
+        "date": "2026-12-04"
+      }
+    ]
+  },
+  {
+    "id": "45",
+    "name": "LAMP",
+    "category": "봉사",
+    "type": "중앙동아리",
+    "intro": "학교 문제 해결 동아리",
+    "description": "한동 안의 작은 불편을 찾아 아이디어로 해결하는 학생 동아리입니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-04",
+    "recruitEnd": "2026-11-18",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "55",
+        "title": "캠퍼스 개선 아이디어 회의",
+        "content": "",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  {
+    "id": "46",
+    "name": "슬기짜기",
+    "category": "전산",
+    "type": "중앙동아리",
+    "intro": "컴퓨터 동아리",
+    "description": "전공 스터디와 알고리즘 스터디를 하고 방학에는 앱, 웹, 게임, AI 팀 프로젝트를 합니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-05",
+    "recruitEnd": "2026-12-19",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "56",
+        "title": "방학 팀 프로젝트 발표",
+        "content": "",
+        "date": "2026-11-14"
+      },
+      {
+        "id": "57",
+        "title": "알고리즘 스터디",
+        "content": "",
+        "date": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "47",
+    "name": "CRA",
+    "category": "전산",
+    "type": "중앙동아리",
+    "intro": "전산 연구 동아리 (Computer Research Association)",
+    "description": "1995년 창립. 신기술을 공부하고 교내 커뮤니티, 택시 공유, 배달 앱 등을 직접 만들어 운영합니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-11-25",
+    "recruitEnd": "2026-12-09",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "58",
+        "title": "세미나",
+        "content": "",
+        "date": "2026-11-30"
+      },
+      {
+        "id": "59",
+        "title": "방학 프로젝트 데모데이",
+        "content": "",
+        "date": "2026-11-06"
+      }
+    ]
+  },
+  {
+    "id": "48",
+    "name": "GHOST",
+    "category": "전산",
+    "type": "중앙동아리",
+    "intro": "정보 보안 동아리",
+    "description": "2000년에 만든 보안 동아리로 알고리즘·보안 스터디, 세미나, 신입 교육과정(GBC), 대회 참가를 합니다.",
+    "place": "학생회관 동아리방",
+    "address": "경상북도 포항시 북구 흥해읍 한동로 558",
+    "meetingTime": "정기모임 (요일은 문의)",
+    "fee": "동아리에 문의",
+    "memberCount": null,
+    "recruitStart": "2026-12-20",
+    "recruitEnd": "2027-01-03",
+    "applyUrl": "https://forms.google.com/",
+    "contact": "-",
+    "posts": [
+      {
+        "id": "60",
+        "title": "보안 세미나",
+        "content": "",
+        "date": "2026-11-27"
+      }
+    ]
+  }
+]

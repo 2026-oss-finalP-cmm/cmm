@@ -9,7 +9,7 @@ import { dateFromToday } from '../utils/recruit'
 // 한동대 동아리연합회 분과
 export const CATEGORIES = ['공연', '전시', '종교', '체육', '학술', '봉사', '전산']
 
-// 학교 주소 (카카오맵에 표시)
+// 학교 주소 (동아리 페이지 활동 장소에 표시)
 export const CAMPUS_ADDRESS = '경상북도 포항시 북구 흥해읍 한동로 558'
 
 const DEFAULT_PLACE = {

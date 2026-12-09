@@ -1,4 +1,5 @@
 // 동아리 플랫폼 데이터 함수 모음 (clubs · posts · users)
+// MockAPI 리소스는 clubs, users 두 개만 쓴다 (활동 소식은 clubs 안의 posts 배열)
 //
 // - .env.local 에 VITE_API_BASE=https://xxxx.mockapi.io/api/v1 을 넣으면 MockAPI(REST API)를 씁니다.
 // - 주소가 없으면 "샘플 모드": 같은 함수가 브라우저 localStorage 에 저장해서 똑같이 동작합니다.
@@ -104,18 +105,37 @@ export async function updateClub(id, data) {
 }
 
 // ----- posts (활동 소식) -----
+// MockAPI 무료 플랜은 리소스를 2개(clubs, users)까지만 만들 수 있어서
+// 활동 소식은 따로 posts 리소스를 만들지 않고 각 동아리(clubs)의 posts 배열 칸에 넣어 둔다.
+//   clubs/35 = { name: '한방 스윙스', ..., posts: [{ id, title, content, date }, ...] }
+// 화면에는 지금까지처럼 { id, clubId, title, content, date } 모양으로 돌려준다.
+// (샘플 모드는 localStorage 안에 posts 목록이 따로 있어서 예전 방식 그대로)
 // clubId 를 주면 그 동아리 소식만, 안 주면 전체. 항상 최신순으로 돌려줍니다.
 const byDateDesc = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)
+
+// 동아리 객체의 posts 배열 -> 화면용 소식 목록 (clubId 를 붙여 줌)
+const postsOf = (club) => (club.posts || []).map((p) => ({ ...p, clubId: String(club.id) }))
+
+// MockAPI 모드에서 소식 하나를 고칠 때: 그 소식이 들어 있는 동아리를 찾아
+// posts 배열을 바꾼 뒤 동아리 전체를 PUT 으로 다시 저장한다
+async function changeClubPosts(postId, change) {
+  const clubs = await request('/clubs')
+  const club = clubs.find((c) => (c.posts || []).some((p) => String(p.id) === String(postId)))
+  if (!club) throw new Error('소식을 찾을 수 없습니다')
+  const posts = change(club.posts || [])
+  await request(`/clubs/${club.id}`, { method: 'PUT', body: JSON.stringify({ posts }) })
+  return club
+}
 
 export async function getPosts(clubId) {
   let list
   if (isUsingSample) {
     list = load().posts.filter((p) => !clubId || p.clubId === String(clubId))
     list = await wait(list)
+  } else if (clubId) {
+    list = postsOf(await request(`/clubs/${clubId}`))
   } else {
-    list = await request(clubId ? `/posts?clubId=${clubId}` : '/posts')
-    // MockAPI 검색은 "포함" 검색이라 1 로 찾으면 11 도 나와서 한 번 더 거릅니다
-    if (clubId) list = list.filter((p) => String(p.clubId) === String(clubId))
+    list = (await request('/clubs')).flatMap(postsOf)
   }
   return [...list].sort(byDateDesc)
 }
@@ -129,7 +149,11 @@ export async function createPost(data) {
     save(db)
     return wait(created)
   }
-  return request('/posts', { method: 'POST', body: JSON.stringify(post) })
+  const club = await request(`/clubs/${post.clubId}`)
+  const { clubId: _clubId, ...body } = post
+  const created = { ...body, id: newId() }
+  await request(`/clubs/${post.clubId}`, { method: 'PUT', body: JSON.stringify({ posts: [...(club.posts || []), created] }) })
+  return { ...created, clubId: post.clubId }
 }
 
 export async function updatePost(id, data) {
@@ -141,7 +165,14 @@ export async function updatePost(id, data) {
     save(db)
     return wait(db.posts[idx])
   }
-  return request(`/posts/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+  const { clubId: _clubId, ...body } = data
+  let updated
+  const club = await changeClubPosts(id, (posts) => posts.map((p) => {
+    if (String(p.id) !== String(id)) return p
+    updated = { ...p, ...body, id: String(id) }
+    return updated
+  }))
+  return { ...updated, clubId: String(club.id) }
 }
 
 export async function deletePost(id) {
@@ -151,7 +182,8 @@ export async function deletePost(id) {
     save(db)
     return wait({ id })
   }
-  return request(`/posts/${id}`, { method: 'DELETE' })
+  await changeClubPosts(id, (posts) => posts.filter((p) => String(p.id) !== String(id)))
+  return { id }
 }
 
 // ----- users (학생·회장 계정) -----

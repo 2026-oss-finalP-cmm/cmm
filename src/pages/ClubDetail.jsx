@@ -4,13 +4,12 @@ import { getClub, getPosts } from '../api/mockapi'
 import { getRecruitStatus, formatMD } from '../utils/recruit'
 import RecruitBadge from '../components/RecruitBadge'
 import WeatherCard from '../features/clubs/WeatherCard'
-import KakaoMap from '../features/clubs/KakaoMap'
 import { useAuth } from '../context/AuthContext'
 import { clubColor } from '../utils/clubColor'
 import { clubRole, managementPath } from '../features/management/clubAccess'
 
 // /clubs/:id : 동아리 페이지
-// 소개, 기본 정보, 모집 정보, 활동 소식, 활동 장소(카카오맵), 날씨(Open-Meteo)
+// 소개, 기본 정보, 모집 정보, 활동 소식, 활동 장소, 날씨(Open-Meteo)
 export default function ClubDetail() {
   const { id } = useParams()
   const { user } = useAuth()
@@ -116,7 +115,12 @@ export default function ClubDetail() {
           </Box>
 
           <Box title="활동 장소">
-            <KakaoMap address={club.address} place={club.place} name={club.name} />
+            <table className="w-full text-sm">
+              <tbody>
+                <Row label="장소" value={club.place} />
+                <Row label="주소" value={club.address} />
+              </tbody>
+            </table>
           </Box>
         </div>
 
