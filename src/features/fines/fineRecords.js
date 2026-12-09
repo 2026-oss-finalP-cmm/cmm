@@ -27,8 +27,8 @@ export function groupFineRecords(fines, members, { query, filter, range }) {
   )).sort((a, b) => b.lead.date.localeCompare(a.lead.date) || (b.lead.createdAt ?? 0) - (a.lead.createdAt ?? 0))
 }
 
-export async function saveFineBatch(data, existingIds) {
-  const db = await getDB()
+export async function saveFineBatch(data, existingIds, storageKey) {
+  const db = await getDB(storageKey)
   const tx = db.transaction([STORES.fines, STORES.members], 'readwrite')
   const store = tx.objectStore(STORES.fines)
   const existing = await Promise.all(existingIds.map((id) => store.get(id)))
@@ -59,8 +59,8 @@ export async function saveFineBatch(data, existingIds) {
   return records
 }
 
-export async function deleteFineBatch(ids) {
-  const db = await getDB()
+export async function deleteFineBatch(ids, storageKey) {
+  const db = await getDB(storageKey)
   const tx = db.transaction(STORES.fines, 'readwrite')
   const records = await Promise.all(ids.map((id) => tx.store.get(id)))
   if (records.some((fine) => fine?.source === 'attendance')) throw new Error('Attendance fine')

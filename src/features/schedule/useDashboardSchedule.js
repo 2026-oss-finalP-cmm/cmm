@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { listEvents, saveEvent } from './scheduleRepository'
+import { useData } from '../../context/DataContext'
 
 export default function useDashboardSchedule() {
+  const { actor } = useData()
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -12,7 +14,7 @@ export default function useDashboardSchedule() {
 
   useEffect(() => {
     let cancelled = false
-    listEvents().then((entries) => {
+    listEvents(actor).then((entries) => {
       if (!cancelled) {
         // Keep any events saved while this list request was in flight.
         setEvents((current) => [...new Map([...entries, ...current].map((event) => [event.id, event])).values()])
@@ -25,7 +27,7 @@ export default function useDashboardSchedule() {
       }
     })
     return () => { cancelled = true }
-  }, [retryCount])
+  }, [actor, retryCount])
 
   const [now, setNow] = useState(() => new Date())
 
@@ -51,7 +53,7 @@ export default function useDashboardSchedule() {
     setSaving(true)
     setSaveError('')
     try {
-      const saved = await saveEvent(data)
+      const saved = await saveEvent(actor, data)
       setEvents((current) => [...current.filter(({ id }) => id !== saved.id), saved])
       return true
     } catch {

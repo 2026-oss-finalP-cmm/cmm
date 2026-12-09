@@ -2,7 +2,7 @@ import { getDB, STORES } from './db'
 import { uid } from '../utils/format'
 import { currentSemester } from '../utils/semester'
 
-export async function createMember(data, semesterId = currentSemester().id) {
+export async function createMember(data, semesterId = currentSemester().id, storageKey) {
   const createdAt = Date.now()
   const member = {
     id: uid('mem'),
@@ -16,13 +16,13 @@ export async function createMember(data, semesterId = currentSemester().id) {
     status: 'active',
     createdAt,
   }
-  const db = await getDB()
+  const db = await getDB(storageKey)
   await db.add(STORES.members, member)
   return member
 }
 
-export function saveMemberChanges(id, patch) {
-  return updateStoredMember(id, (member) => {
+export function saveMemberChanges(id, patch, storageKey) {
+  return updateStoredMember(id, storageKey, (member) => {
     const updated = { ...member, ...patch }
     if (updated.status === 'graduated' && member.status !== 'graduated') {
       updated.statusBeforeGraduation = member.status
@@ -33,15 +33,15 @@ export function saveMemberChanges(id, patch) {
   })
 }
 
-export function saveSemesterDues(id, semesterId, status) {
-  return updateStoredMember(id, (member) => ({
+export function saveSemesterDues(id, semesterId, status, storageKey) {
+  return updateStoredMember(id, storageKey, (member) => ({
     ...member,
     semesterDues: { ...member.semesterDues, [semesterId]: status },
   }))
 }
 
-async function updateStoredMember(id, update) {
-  const db = await getDB()
+async function updateStoredMember(id, storageKey, update) {
+  const db = await getDB(storageKey)
   const tx = db.transaction(STORES.members, 'readwrite')
   const member = await tx.store.get(id)
   if (!member) throw new Error('Member not found')

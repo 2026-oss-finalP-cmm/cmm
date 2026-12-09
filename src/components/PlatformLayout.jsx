@@ -3,7 +3,6 @@ import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-do
 import { useAuth } from '../context/AuthContext'
 
 // 학생 화면 공통 틀 (상단 메뉴 + 본문 + 하단)
-// 기존 회비 관리 화면(Layout)은 /admin 에서 그대로 사용
 
 function UserArea() {
   const { user, logout } = useAuth()
@@ -46,12 +45,9 @@ export default function PlatformLayout() {
   const { hasClubs } = useAuth()
 
   // 소속 동아리가 있으면 "동아리 관리", 없거나 비로그인이면 "동아리 안내"
-  // 관리 창(/admin, 팀원 B의 게시판·출석·회비 화면)은 회장뿐 아니라 부원도 들어갈 수 있게
-  // 동아리에 소속된 계정(hasClubs)이면 모두 메뉴에 보여 준다
   const menu = [
     { to: '/', label: '전체 동아리', end: true },
     hasClubs ? { to: '/my', label: '동아리 관리' } : { to: '/guide', label: '동아리 안내' },
-    ...(hasClubs ? [{ to: '/admin', label: '관리 창' }] : []),
   ]
 
   return (

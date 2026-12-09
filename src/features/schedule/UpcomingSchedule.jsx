@@ -23,7 +23,7 @@ export default function UpcomingSchedule({ schedule, editorDate, onClose }) {
     <section className="card space-y-3" aria-labelledby="upcoming-schedule-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="upcoming-schedule-title" className="font-display font-bold">다가오는 동아리 일정</h3>
-        <Link to="/months" className="flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400">
+        <Link to="months" className="flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400">
           켈린더 이동 <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>

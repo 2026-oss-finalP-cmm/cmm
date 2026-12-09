@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import useClubs from '../hooks/useClubs'
 import RecruitBadge from '../components/RecruitBadge'
+import { clubRole, managementPath } from '../features/management/clubAccess'
 
 // /my : 동아리 관리 - 내가 속한 동아리 확인 (R6)
 // 소속이 없으면 /guide(동아리 안내)로 이동
@@ -70,13 +71,12 @@ export default function MyClubs() {
                       <p className="font-semibold">{club.name}</p>
                       <p className="text-xs text-gray-500">{club.category} | {club.type}</p>
                     </td>
-                    <td className="px-4 py-3"><span className={`text-xs rounded px-1.5 py-0.5 text-white ${user.role === 'admin' ? 'bg-hgu-gold' : 'bg-hgu-blue'}`}>{user.role === 'admin' ? '회장' : '부원'}</span></td>
+                    <td className="px-4 py-3"><span className={`text-xs rounded px-1.5 py-0.5 text-white ${clubRole(user, club.id) === 'president' ? 'bg-hgu-gold' : 'bg-hgu-blue'}`}>{clubRole(user, club.id) === 'president' ? '회장' : '부원'}</span></td>
                     <td className="px-4 py-3 text-gray-600 hidden sm:table-cell">{club.place}<br />{club.meetingTime}</td>
                     <td className="px-4 py-3"><RecruitBadge club={club} /></td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       <Link to={`/clubs/${club.id}`} className="text-hgu-blue underline">동아리 페이지</Link>
-                      {/* 관리 창(/admin, B 담당 화면)은 회장·부원 모두 들어갈 수 있다 */}
-                      <Link to="/admin" className="ml-3 text-hgu-blue underline">관리 창</Link>
+                      <Link to={managementPath(club.id)} className="ml-3 text-hgu-blue underline">관리 창</Link>
                     </td>
                   </tr>
                 ))}

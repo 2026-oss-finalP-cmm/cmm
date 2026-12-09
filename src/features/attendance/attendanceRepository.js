@@ -5,13 +5,13 @@ import { attendancePublishedAt, canChangeAttendance } from './attendancePolicy'
 
 export const expiredAttendanceMessage = '게시 후 1주일이 지나 출석 기록을 수정하거나 삭제할 수 없습니다.'
 
-export async function loadAttendance(date) {
-  const db = await getDB()
+export async function loadAttendance(date, storageKey) {
+  const db = await getDB(storageKey)
   return db.get(STORES.attendance, date)
 }
 
-export async function saveAttendance(date, members, existing) {
-  const db = await getDB()
+export async function saveAttendance(date, members, existing, storageKey) {
+  const db = await getDB(storageKey)
   const tx = db.transaction([STORES.attendance, STORES.fines, STORES.meta], 'readwrite')
   const attendance = tx.objectStore(STORES.attendance)
   const previous = await attendance.get(date)
@@ -40,8 +40,8 @@ export async function saveAttendance(date, members, existing) {
   return { record: saved, changes }
 }
 
-export async function deleteAttendance(date) {
-  const db = await getDB()
+export async function deleteAttendance(date, storageKey) {
+  const db = await getDB(storageKey)
   const tx = db.transaction([STORES.attendance, STORES.fines], 'readwrite')
   const attendance = tx.objectStore(STORES.attendance)
   const record = await attendance.get(date)
@@ -78,8 +78,8 @@ async function syncAttendanceFines(store, date, members, previous = {}, amount, 
 }
 
 // Preserve names for older records that used only a reference to the member.
-export async function preserveAttendanceAndDeleteMember(id) {
-  const db = await getDB()
+export async function preserveAttendanceAndDeleteMember(id, storageKey) {
+  const db = await getDB(storageKey)
   const tx = db.transaction([STORES.attendance, STORES.members, STORES.payments, STORES.fines], 'readwrite')
   const memberStore = tx.objectStore(STORES.members)
   const attendanceStore = tx.objectStore(STORES.attendance)

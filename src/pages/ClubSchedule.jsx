@@ -4,12 +4,15 @@ import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, parseISO, 
 import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react'
 import ScheduleEditor from '../features/schedule/ScheduleEditor'
 import { titleBorder } from '../features/schedule/scheduleColors'
-import { deleteEvent, listEvents, saveEvent } from '../features/schedule/scheduleRepository'
+import { canChangeEvent, deleteEvent, listEvents, saveEvent } from '../features/schedule/scheduleRepository'
 import { dateKey, formatScheduleTime, firstOccurrence, occursOn, weekdays } from '../features/schedule/scheduleDates'
+
+import { useData } from '../context/DataContext'
 
 const actionClass = 'grid size-9 shrink-0 place-items-center rounded-lg hover:bg-cloud-100 disabled:opacity-50 dark:hover:bg-white/10'
 
 export default function ClubSchedule() {
+  const { actor } = useData()
   const [params, setParams] = useSearchParams()
   const [selected, setSelected] = useState(() => dateKey(new Date()))
   const [events, setEvents] = useState(null)
@@ -25,13 +28,13 @@ export default function ClubSchedule() {
 
   useEffect(() => {
     let cancelled = false
-    listEvents().then((entries) => {
+    listEvents(actor).then((entries) => {
       if (!cancelled) setEvents(entries)
     }).catch(() => {
       if (!cancelled) setLoadFailed(true)
     })
     return () => { cancelled = true }
-  }, [retryCount])
+  }, [actor, retryCount])
 
   const today = dateKey(new Date())
   const month = startOfMonth(parseISO(selected))
@@ -69,13 +72,13 @@ export default function ClubSchedule() {
     setError('')
     try {
       if (data) {
-        const saved = await saveEvent(data, editableEvent.id)
+        const saved = await saveEvent(actor, data, editableEvent.id)
         setEvents((current) => [...current.filter(({ id }) => id !== saved.id), saved])
         const activeDate = occursOn(saved, selected, selectedWeekday) ? selected : firstOccurrence(saved)
         setSelected(activeDate ?? saved.date)
         closeEditor()
       } else {
-        await deleteEvent(deleting.id)
+        await deleteEvent(actor, deleting.id)
         setEvents((current) => current.filter(({ id }) => id !== deleting.id))
         setDeleting(null)
       }
@@ -157,15 +160,17 @@ export default function ClubSchedule() {
                   </p>
                   {event.notes && <p className="whitespace-pre-wrap text-sm text-ink-400">{event.notes}</p>}
                 </div>
-                <button type="button" aria-label={`${event.title} 수정`} className={actionClass} disabled={busy} onClick={() => openEditor(event)}>
-                  <Pencil size={16} aria-hidden="true" />
-                </button>
-                <button type="button" aria-label={`${event.title} 삭제`} className={`${actionClass} text-rose-600 dark:text-rose-400`} disabled={busy} onClick={() => {
-                  setError('')
-                  setDeleting(event)
-                }}>
-                  <Trash2 size={16} aria-hidden="true" />
-                </button>
+                {canChangeEvent(actor, event) && (<>
+                  <button type="button" aria-label={`${event.title} 수정`} className={actionClass} disabled={busy} onClick={() => openEditor(event)}>
+                    <Pencil size={16} aria-hidden="true" />
+                  </button>
+                  <button type="button" aria-label={`${event.title} 삭제`} className={`${actionClass} text-rose-600 dark:text-rose-400`} disabled={busy} onClick={() => {
+                    setError('')
+                    setDeleting(event)
+                  }}>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
+                </>)}
               </div>
               {deleting?.id === event.id && (
                 <div className="flex flex-wrap items-center gap-3 text-sm">

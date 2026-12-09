@@ -3,14 +3,14 @@ import { getDB, put, STORES } from '../../db/db.js'
 export const fineSettingsKey = 'fineSettings'
 export const defaultFineSettings = { absenceAmount: 0, presets: [] }
 
-export async function loadFineSettings() {
-  const db = await getDB()
+export async function loadFineSettings(storageKey) {
+  const db = await getDB(storageKey)
   const entry = await db.get(STORES.meta, fineSettingsKey)
   return entry?.value ?? defaultFineSettings
 }
 
-export function saveFineSettings(settings) {
-  return put(STORES.meta, { key: fineSettingsKey, value: settings })
+export function saveFineSettings(settings, storageKey) {
+  return put(STORES.meta, { key: fineSettingsKey, value: settings }, storageKey)
 }
 
 export function attendanceCounts(records) {

@@ -40,20 +40,20 @@ const recruitmentWarnings = {
 const dateFormatter = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long' })
 
 export default function ClubPromotion() {
-  const { clubProfile, updateClubProfile } = useData()
+  const { clubProfile, updateClubProfile, isPresident } = useData()
   const [editing, setEditing] = useState(false)
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-2xl font-extrabold">동아리 홍보</h2>
-        {!editing && (
+        {isPresident && !editing && (
           <button type="button" className="btn-secondary flex items-center gap-2 px-4" onClick={() => setEditing(true)}>
             <Pencil size={16} aria-hidden="true" /> 편집
           </button>
         )}
       </div>
-      {editing ? (
+      {isPresident && editing ? (
         <PromotionForm profile={clubProfile} onSave={updateClubProfile} onClose={() => setEditing(false)} />
       ) : (
         <article className="card space-y-5">
@@ -84,7 +84,7 @@ export default function ClubPromotion() {
 
 function ProfileValue({ field, profile }) {
   const value = profile[field.name]
-  if (field.name === 'name') return value || 'HAC'
+  if (field.name === 'name') return value
   if (field.type === 'url') {
     const url = websiteUrl(value)
     if (url) {

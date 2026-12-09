@@ -37,7 +37,7 @@ export default function AttendanceDialog({ members, initialDate, onClose, onSave
 const present = { attended: true, fineChecked: false }
 
 function AttendanceForm({ date, members, editing, saving, setSaving, onClose, onSaved }) {
-  const { recordAttendance } = useData()
+  const { recordAttendance, storageKey } = useData()
   const [records, setRecords] = useState(null)
   const [error, setError] = useState('')
   const [loadedRecord, setLoadedRecord] = useState(null)
@@ -55,7 +55,7 @@ function AttendanceForm({ date, members, editing, saving, setSaving, onClose, on
 
   useEffect(() => {
     let cancelled = false
-    loadAttendance(date).then((entry) => {
+    loadAttendance(date, storageKey).then((entry) => {
       if (cancelled) return
       if (editing && !entry) {
         setError('출석 기록을 찾을 수 없습니다.')
@@ -67,7 +67,7 @@ function AttendanceForm({ date, members, editing, saving, setSaving, onClose, on
       if (!cancelled) setError('출석 기록을 불러오지 못했습니다.')
     })
     return () => { cancelled = true }
-  }, [date, editing])
+  }, [date, editing, storageKey])
 
   async function save(event) {
     event.preventDefault()

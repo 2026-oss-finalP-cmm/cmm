@@ -7,6 +7,7 @@
 // 화면 코드는 이 파일의 함수만 부르고, 데이터가 어디 있는지는 신경 쓰지 않습니다.
 import { SAMPLE_CLUBS } from '../data/sampleClubs'
 import { SAMPLE_USERS } from '../data/sampleUsers'
+import { clubRole } from '../features/management/clubAccess'
 
 const BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '')
 export const isUsingSample = !BASE
@@ -157,6 +158,25 @@ export async function deletePost(id) {
 export async function getUsers() {
   if (isUsingSample) return wait(load().users)
   return request('/users')
+}
+
+export async function getClubRoster(clubId) {
+  const users = await getUsers()
+  return users.flatMap((user) => {
+    const role = clubRole(user, clubId)
+    return role ? [{ id: String(user.id), name: user.name, role }] : []
+  })
+}
+
+export async function removeClubMembership(userId, clubId) {
+  const user = await getUser(userId)
+  const clubIds = (user.clubIds ?? []).map(String)
+  const clubRoles = { ...user.clubRoles }
+  for (const id of clubIds) {
+    if (id !== String(clubId)) clubRoles[id] = clubRole(user, id)
+  }
+  delete clubRoles[clubId]
+  return updateUser(userId, { clubIds: clubIds.filter((id) => id !== String(clubId)), clubRoles })
 }
 
 export async function getUser(id) {

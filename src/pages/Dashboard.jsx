@@ -12,17 +12,18 @@ import ClubBoard from '../features/board/ClubBoard'
 import AttendanceDialog from '../features/attendance/AttendanceDialog'
 import UpcomingSchedule from '../features/schedule/UpcomingSchedule'
 
-export default function Dashboard({ author }) {
-  const { loading, members, schedule, pushToast } = useData()
+export default function Dashboard() {
+  const { loading, members, schedule, pushToast, isPresident } = useData()
   const [attendanceOpen, setAttendanceOpen] = useState(false)
   const [scheduleDate, setScheduleDate] = useState(null)
   const calendar = useDashboardSchedule()
   const [greetingSeed] = useState(() => Math.random())
+  const statColumns = isPresident ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-28" />)}
+      <div className={`grid gap-3 ${statColumns}`}>
+        {Array.from({ length: isPresident ? 3 : 2 }, (_, i) => <Skeleton key={i} className="h-28" />)}
       </div>
     )
   }
@@ -41,31 +42,31 @@ export default function Dashboard({ author }) {
         <time dateTime={today} className="text-sm text-ink-400">{format(calendar.now, "yyyy'년' M'월' d'일'")}</time>
         <h2 className="font-display text-2xl font-extrabold text-ink-900 dark:text-white">
           {hasTodayEvent
-            ? <Link to="/months" className="hover:underline">오늘 일정이 있어요! 켈린더를 확인하세요</Link>
+            ? <Link to="months" className="hover:underline">오늘 일정이 있어요! 켈린더를 확인하세요</Link>
             : !calendar.loading && !calendar.loadError && greeting}
         </h2>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className={`grid gap-3 ${statColumns}`}>
         <StatCard label="전체 회원 수" value={`${totalMemberCount}명`} icon={Users} tone="blue" />
-        <StatCard label="이번 학기 활동 인원 수" value={`${activeMembers.length}명`} icon={CheckCircle2} tone="green" to="/members" />
-        <StatCard label="회비 미납 인원 수" value={`${pendingMemberCount}명 / ${totalMemberCount}명`} icon={ClipboardList} tone="amber" sub={semester.label} to="/payments" />
+        <StatCard label="이번 학기 활동 인원 수" value={`${activeMembers.length}명`} icon={CheckCircle2} tone="green" to="members" />
+        {isPresident && <StatCard label="회비 미납 인원 수" value={`${pendingMemberCount}명 / ${totalMemberCount}명`} icon={ClipboardList} tone="amber" sub={semester.label} to="payments" />}
       </div>
 
-      <ClubBoard author={author} />
+      <ClubBoard />
 
       <div>
         <h3 className="font-display font-bold text-ink-900 dark:text-white mb-3">Quick Actions</h3>
-        <div className="grid grid-cols-3 gap-3">
+        <div className={`grid gap-3 ${isPresident ? 'grid-cols-3' : 'grid-cols-2'}`}>
           <QuickAction icon={MapPin} label="장소 예약" disabled tone="blue" />
-          <QuickAction icon={UserCheck} label="정모 시간!" onClick={() => setAttendanceOpen(true)} tone="amber" />
+          {isPresident && <QuickAction icon={UserCheck} label="정모 시간!" onClick={() => setAttendanceOpen(true)} tone="amber" />}
           <QuickAction icon={CalendarPlus} label="일정 추가" onClick={() => setScheduleDate(today)} tone="rose" />
         </div>
       </div>
 
       <UpcomingSchedule schedule={calendar} editorDate={scheduleDate} onClose={() => setScheduleDate(null)} />
 
-      {attendanceOpen && (
+      {isPresident && attendanceOpen && (
         <AttendanceDialog
           members={members}
           onClose={() => setAttendanceOpen(false)}
